@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MotorImage } from "@/components/MotorImage";
 import {
   getBrand,
   getModel,
@@ -9,8 +11,8 @@ import {
   allModelEntries,
 } from "@/knowledge/motor-data";
 import { getModelContent } from "@/knowledge/model-content";
+import { getJadwalServis } from "@/knowledge/jadwal-servis";
 
-// ─── Static Params ───────────────────────────────────────────────────────────
 export function generateStaticParams() {
   return allModelEntries().map(({ brandId, model }) => ({
     brand: brandId,
@@ -18,7 +20,6 @@ export function generateStaticParams() {
   }));
 }
 
-// ─── Metadata ────────────────────────────────────────────────────────────────
 export async function generateMetadata({
   params,
 }: {
@@ -30,24 +31,11 @@ export async function generateMetadata({
   if (!brand || !model) return {};
   const fullName = modelFullName(brand, model);
   return {
-    title: `${fullName} — Motor Diagnosa`,
+    title: fullName,
     description: `Keluhan umum, jadwal servis, dan diagnosa AI untuk ${fullName}. Gratis, tanpa login.`,
   };
 }
 
-// ─── Komponen badge tipe motor ────────────────────────────────────────────────
-const TYPE_COLOR: Record<string, string> = {
-  Matic:     "bg-blue-100 text-blue-700",
-  Bebek:     "bg-emerald-100 text-emerald-700",
-  Sport:     "bg-orange-100 text-orange-700",
-  Offroad:   "bg-yellow-100 text-yellow-700",
-  Classic:   "bg-purple-100 text-purple-700",
-  Cruiser:   "bg-rose-100 text-rose-700",
-  Supermoto: "bg-teal-100 text-teal-700",
-  Listrik:   "bg-lime-100 text-lime-700",
-};
-
-// ─── Page ────────────────────────────────────────────────────────────────────
 export default async function MotorDetailPage({
   params,
 }: {
@@ -61,80 +49,126 @@ export default async function MotorDetailPage({
     notFound();
   }
 
-  const content   = getModelContent(model);
-  const fullName  = modelFullName(brand, model);
-  const typeColor = TYPE_COLOR[model.type] ?? "bg-slate-100 text-slate-600";
-
-  // Chip contoh keluhan untuk motor ini
+  const content = getModelContent(model);
+  const jadwal = getJadwalServis(model.type);
+  const fullName = modelFullName(brand, model);
   const contohKeluhan = content.keluhanUmum.slice(0, 3);
 
   return (
     <SiteShell>
-      <div className="max-w-5xl mx-auto px-4 py-10">
-
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-6 flex-wrap">
-          <Link href="/" className="hover:text-blue-600 transition-colors">Beranda</Link>
-          <span>/</span>
-          <Link href="/motor" className="hover:text-blue-600 transition-colors">Motor</Link>
-          <span>/</span>
-          <Link href={`/motor/${brandId}`} className="hover:text-blue-600 transition-colors capitalize">{brand.name}</Link>
-          <span>/</span>
-          <span className="text-slate-600 font-medium">{model.name}</span>
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {/* Remah roti */}
+        <nav
+          aria-label="Remah roti"
+          className="flex flex-wrap items-center gap-2 border-b border-line py-4 font-mono text-[10px] uppercase tracking-[0.12em] text-faint"
+        >
+          <Link href="/" className="transition-colors hover:text-accent-deep">
+            Beranda
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/motor" className="transition-colors hover:text-accent-deep">
+            Motor
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/motor" className="capitalize transition-colors hover:text-accent-deep">
+            {brand.name}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-ink">{model.name}</span>
         </nav>
 
-        {/* Header motor */}
-        <div className="flex items-start gap-5 mb-10">
-          <div
-            className={`w-16 h-16 rounded-2xl ${brand.color} text-white font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-md`}
-          >
-            {brand.name[0]}
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight mb-1">
-              {fullName}
-            </h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg ${typeColor}`}>
-                {model.type}
-              </span>
-              <span className="text-xs text-slate-400 font-medium">
-                Tahun {model.tahun}
-              </span>
+        {/* Kepala halaman */}
+        <header className="grid gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+          <div className="flex flex-col justify-between lg:col-span-7">
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center bg-white p-1.5 ring-1 ring-line">
+                  <BrandLogo brand={brand} size="md" />
+                </div>
+                <span className="chip border-accent/40 text-accent-deep">
+                  {model.type}
+                </span>
+                <span className="mono-label">Tahun {model.tahun}</span>
+              </div>
+
+              <h1 className="display mt-7 text-4xl text-ink sm:text-5xl lg:text-6xl">
+                {brand.name}
+                <br />
+                <span className="serif-accent text-accent-deep">{model.name}</span>
+              </h1>
+
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
+                Halaman kerja untuk {fullName}. Mulai dari keluhan yang paling
+                dekat, atau langsung buka diagnosa dengan motor ini terisi
+                otomatis.
+              </p>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href={`/diagnosa?motor=${encodeURIComponent(fullName)}`}
+                className="btn btn-accent"
+              >
+                Diagnosa motor ini
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} className="h-4 w-4" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h16M14 6l6 6-6 6" />
+                </svg>
+              </Link>
+              <Link href="/motor" className="btn btn-outline">
+                Katalog lain
+              </Link>
             </div>
           </div>
-        </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+          <div className="lg:col-span-5">
+            <MotorImage
+              brand={brand}
+              model={model}
+              ratio="wide"
+              priority
+              className="w-full"
+            />
+            <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
+              <span>Foto / siluet tipe {model.type.toLowerCase()}</span>
+              <span>{model.tahun}</span>
+            </div>
+          </div>
+        </header>
 
-          {/* Keluhan Umum */}
-          <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-base font-extrabold text-slate-900 mb-1">
-              🔧 Keluhan Umum
-            </h2>
-            <p className="text-xs text-slate-400 mb-4">
+        {/* Isi */}
+        <div className="grid gap-0 border-t border-line lg:grid-cols-2">
+          {/* Keluhan umum */}
+          <section className="border-b border-line py-8 lg:border-b-0 lg:border-r lg:pr-10">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="display text-2xl text-ink">Keluhan umum</h2>
+              <span className="mono-label">01</span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-faint">
               Masalah yang paling sering dilaporkan pengguna {model.name}.
             </p>
-            <ul className="space-y-2.5">
+
+            <ol className="mt-6 border-t border-line">
               {content.keluhanUmum.map((keluhan, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="shrink-0 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold flex items-center justify-center mt-0.5">
-                    {i + 1}
+                <li
+                  key={i}
+                  className="flex gap-4 border-b border-line py-3.5 text-sm leading-snug text-muted"
+                >
+                  <span className="font-mono text-[10px] text-faint">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="text-sm text-slate-700 leading-snug">{keluhan}</span>
+                  <span>{keluhan}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
 
-            {/* Chip keluhan cepat */}
-            <div className="mt-5 pt-4 border-t border-slate-100">
-              <p className="text-xs text-slate-400 font-medium mb-2">Langsung diagnosa keluhan ini:</p>
+            <div className="mt-6">
+              <p className="mono-label mb-3">Langsung diagnosa</p>
               <div className="flex flex-wrap gap-2">
                 {contohKeluhan.map((k) => (
                   <Link
                     key={k}
                     href={`/diagnosa?motor=${encodeURIComponent(fullName)}&q=${encodeURIComponent(k)}`}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors"
+                    className="border border-line bg-paper px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent-deep"
                   >
                     {k}
                   </Link>
@@ -143,84 +177,65 @@ export default async function MotorDetailPage({
             </div>
           </section>
 
-          {/* Jadwal Servis */}
-          <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-base font-extrabold text-slate-900 mb-1">
-              📅 Jadwal Servis Berkala
-            </h2>
-            <p className="text-xs text-slate-400 mb-4">
-              Estimasi umum untuk tipe {model.type}. Ikuti buku manual untuk angka pasti.
+          {/* Jadwal servis */}
+          <section className="py-8 lg:pl-10">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="display text-2xl text-ink">Jadwal servis</h2>
+              <span className="mono-label">02</span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-faint">
+              Estimasi umum untuk tipe {model.type}. Ikuti buku manual untuk
+              angka pasti.
             </p>
 
-            <div className="space-y-3">
-              <div className="flex justify-between items-center py-2.5 border-b border-slate-100">
-                <span className="text-sm text-slate-600">🔄 Ganti Oli Mesin</span>
-                <span className="text-sm font-bold text-slate-800">
-                  {model.type === "Sport" ? "2.500 km" : model.type === "Offroad" || model.type === "Supermoto" ? "1.500–2.000 km" : "2.000–2.500 km"}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2.5 border-b border-slate-100">
-                <span className="text-sm text-slate-600">⚡ Ganti Busi</span>
-                <span className="text-sm font-bold text-slate-800">
-                  {model.type === "Sport" ? "12.000 km" : "8.000 km"}
-                </span>
-              </div>
-              {(model.type === "Matic") && (
-                <div className="flex justify-between items-center py-2.5 border-b border-slate-100">
-                  <span className="text-sm text-slate-600">⚙️ Servis CVT / V-Belt</span>
-                  <span className="text-sm font-bold text-slate-800">20.000–25.000 km</span>
-                </div>
-              )}
-              {(model.type === "Bebek" || model.type === "Sport" || model.type === "Offroad" || model.type === "Supermoto") && (
-                <div className="flex justify-between items-center py-2.5 border-b border-slate-100">
-                  <span className="text-sm text-slate-600">🔗 Rantai & Gear Set</span>
-                  <span className="text-sm font-bold text-slate-800">
-                    {model.type === "Offroad" || model.type === "Supermoto" ? "10.000–15.000 km" : "15.000 km"}
+            <div className="mt-6 border-t border-line">
+              {jadwal.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-4 border-b border-line py-3.5"
+                >
+                  <span className="text-sm text-muted">
+                    <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 bg-accent" />
+                    {item.label}
+                  </span>
+                  <span className="shrink-0 font-mono text-xs font-medium text-ink">
+                    {item.interval}
                   </span>
                 </div>
-              )}
-              <div className="flex justify-between items-center py-2.5 border-b border-slate-100">
-                <span className="text-sm text-slate-600">🛑 Kampas Rem</span>
-                <span className="text-sm font-bold text-slate-800">10.000–15.000 km</span>
-              </div>
-              <div className="flex justify-between items-center py-2.5">
-                <span className="text-sm text-slate-600">💨 Filter Udara</span>
-                <span className="text-sm font-bold text-slate-800">10.000 km</span>
-              </div>
+              ))}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100">
-              <p className="text-[11px] text-slate-400 italic leading-relaxed">
-                {content.catatanSpa}
-              </p>
-            </div>
+            <p className="mt-5 border-l-2 border-accent pl-3 text-[11px] leading-relaxed text-faint">
+              {content.catatanSpa}
+            </p>
           </section>
         </div>
 
-        {/* CTA Diagnosa */}
-        <div className="mt-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-6 md:p-8 text-white text-center shadow-lg">
-          <p className="text-sm text-blue-100 mb-2">Punya keluhan dengan {model.name} Anda?</p>
-          <h2 className="text-xl md:text-2xl font-extrabold mb-4">
-            Diagnosa sekarang, gratis 🔧
-          </h2>
-          <Link
-            href={`/diagnosa?motor=${encodeURIComponent(fullName)}`}
-            className="inline-block px-6 py-3 bg-white text-blue-700 font-bold rounded-xl text-sm hover:bg-blue-50 shadow-md transition-colors"
-          >
-            Mulai Diagnosa {model.name}
-          </Link>
+        {/* CTA */}
+        <div className="my-10 grid border border-line bg-ink text-paper lg:grid-cols-12">
+          <div className="p-7 sm:p-9 lg:col-span-8">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/60">
+              Punya keluhan lain?
+            </p>
+            <h2 className="display mt-3 text-3xl sm:text-4xl">
+              Ceritakan saja.
+              <span className="serif-accent" style={{ color: "var(--c-accent)" }}>
+                {" "}Gratis.
+              </span>
+            </h2>
+          </div>
+          <div className="flex items-center border-t border-paper/20 p-7 lg:col-span-4 lg:border-l lg:border-t-0">
+            <Link href={`/diagnosa?motor=${encodeURIComponent(fullName)}`} className="btn btn-accent w-full">
+              Mulai diagnosa {model.name}
+            </Link>
+          </div>
         </div>
 
-        {/* Link kembali */}
-        <div className="mt-8">
-          <Link
-            href="/motor"
-            className="text-sm font-semibold text-slate-500 hover:text-blue-600 transition-colors"
-          >
-            ← Kembali ke Daftar Motor
+        <div className="pb-12">
+          <Link href="/motor" className="link-arrow">
+            <span aria-hidden="true">←</span> Kembali ke katalog
           </Link>
         </div>
-
       </div>
     </SiteShell>
   );

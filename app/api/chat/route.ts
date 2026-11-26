@@ -5,6 +5,11 @@ import fs from "fs";
 import path from "path";
 import { getModels } from "@/lib/ai-config";
 import { getPartPrices } from "@/lib/search";
+import {
+  checkEmergency,
+  buildEmergencyResponse,
+  enforceSafetyFlags,
+} from "@/lib/safety";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Rate limit – hanya dihitung saat giliran memicu pencarian harga ("hasil")
@@ -153,6 +158,17 @@ export async function POST(req: Request) {
     const { motor, message, history, askCount } = parsed.data;
     const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
 
+    // ── Safety Check — SEBELUM Gemini dipanggil ──────────────────────────────
+    // Layer deterministik: keyword matching murni, <1ms, immune terhadap prompt injection.
+    const safetyResult = checkEmergency(message, history);
+    if (safetyResult.isEmergency && safetyResult.scenario) {
+      return NextResponse.json(
+        buildEmergencyResponse(safetyResult.scenario, motor),
+        { status: 200 }
+      );
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
     const { primaryModel, fallbackModel } = getModels();
 
     // Bangun system prompt
@@ -226,6 +242,11 @@ ${forceResultNote}`;
       return NextResponse.json(aiOutput);
     }
 
+    // ── Post-AI Safety Enforcement ────────────────────────────────────────────
+    // Mencegah AI menghasilkan instruksi DIY berbahaya untuk komponen kritis.
+    // Hanya berlaku untuk jenis "hasil"; tidak mengubah struktur apapun.
+    const safeOutput = enforceSafetyFlags(aiOutput, message, motor);
+
     // ────────────────────────────────────────────────────────────────────────
     // Jenis "hasil" — cek rate limit sebelum pencarian harga
     // ────────────────────────────────────────────────────────────────────────
@@ -237,10 +258,10 @@ ${forceResultNote}`;
     }
 
     // Ambil harga sparepart
-    const partNames = aiOutput.sparepart.map((p) => p.nama);
+    const partNames = safeOutput.sparepart.map((p) => p.nama);
     const prices = await getPartPrices(partNames, motor);
 
-    const sparepartWithExtras = aiOutput.sparepart.map((p, i) => {
+    const sparepartWithExtras = safeOutput.sparepart.map((p, i) => {
       const harga = prices[i] || null;
 
       // Lookup biaya jasa dari tabel
@@ -277,16 +298,16 @@ ${forceResultNote}`;
 
     return NextResponse.json({
       jenis: "hasil",
-      mode: aiOutput.mode,
-      ringkasan: aiOutput.ringkasan,
-      kemungkinan_penyebab: aiOutput.kemungkinan_penyebab,
-      tingkat_keparahan: aiOutput.tingkat_keparahan,
-      keputusan: aiOutput.keputusan,
-      bisa_diy: aiOutput.bisa_diy,
-      langkah_diy: aiOutput.langkah_diy,
-      wajib_ke_bengkel: aiOutput.wajib_ke_bengkel,
+      mode: safeOutput.mode,
+      ringkasan: safeOutput.ringkasan,
+      kemungkinan_penyebab: safeOutput.kemungkinan_penyebab,
+      tingkat_keparahan: safeOutput.tingkat_keparahan,
+      keputusan: safeOutput.keputusan,
+      bisa_diy: safeOutput.bisa_diy,
+      langkah_diy: safeOutput.langkah_diy,
+      wajib_ke_bengkel: safeOutput.wajib_ke_bengkel,
       sparepart: finalSpareparts,
-      disclaimer: aiOutput.disclaimer,
+      disclaimer: safeOutput.disclaimer,
     });
   } catch (error) {
     console.error("API error:", error);

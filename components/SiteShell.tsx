@@ -2,12 +2,11 @@ import { SiteNav } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 
 /**
- * Kerangka halaman untuk halaman marketing (bukan halaman app).
- * Halaman app seperti /diagnosa tidak memakai ini karena full screen.
+ * Kerangka halaman — tema "workshop paper": putih bersih / hitam pekat.
  */
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <SiteNav />
       <main className="flex-1">{children}</main>
       <SiteFooter />

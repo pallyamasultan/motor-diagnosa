@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Siluet motor matic">
+  <g fill="#64748b">
+    <path d="M42 100 L52 82 L88 80 L118 70 L150 64 L168 56 L174 70 L172 86 L160 100 L140 114 L70 118 L62 112 Z"/>
+    <path d="M148 64 L168 56 L172 70 Z"/>
+  </g>
+  <circle cx="62" cy="118" r="24" fill="none" stroke="#64748b" stroke-width="8"/>
+  <circle cx="178" cy="118" r="24" fill="none" stroke="#64748b" stroke-width="8"/>
+</svg>

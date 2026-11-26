@@ -100,37 +100,73 @@ function buildWAText(data: ResultData, motor?: string): string {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Sub-components
+// Konfigurasi tampilan
 // ──────────────────────────────────────────────────────────────────────────────
 const keputusanConfig = {
   "Bisa servis sendiri": {
-    bg: "bg-green-50",
-    border: "border-green-200",
-    icon: "✅",
-    textColor: "text-green-900",
-    subColor: "text-green-700",
+    border: "border-good/40",
+    bg: "bg-good/10",
+    label: "text-good",
+    body: "text-muted",
+    icon: "✓",
   },
   "Cek sendiri dulu, ke bengkel jika tidak membaik": {
-    bg: "bg-yellow-50",
-    border: "border-yellow-200",
-    icon: "🔍",
-    textColor: "text-yellow-900",
-    subColor: "text-yellow-700",
+    border: "border-warn/40",
+    bg: "bg-warn/10",
+    label: "text-warn",
+    body: "text-muted",
+    icon: "!",
   },
   "Wajib ke bengkel": {
-    bg: "bg-red-50",
-    border: "border-red-200",
-    icon: "🏍️",
-    textColor: "text-red-900",
-    subColor: "text-red-700",
+    border: "border-bad/40",
+    bg: "bg-bad/10",
+    label: "text-bad",
+    body: "text-muted",
+    icon: "!",
   },
 };
 
-const tierBadgeClass = {
-  standar: "bg-blue-100 text-blue-700",
-  aftermarket: "bg-violet-100 text-violet-700",
-  racing: "bg-orange-100 text-orange-700",
+const tierClass: Record<SparePart["tingkat"], string> = {
+  standar: "border-line bg-surface text-muted",
+  aftermarket: "border-accent/40 bg-accent-soft text-accent-deep",
+  racing: "border-ink bg-ink text-paper",
 };
+
+const tierLabel: Record<SparePart["tingkat"], string> = {
+  standar: "Standar / OEM",
+  aftermarket: "Aftermarket",
+  racing: "Racing",
+};
+
+/** Nilai pembanding harga: pakai batas atas, lalu batas bawah. */
+function priceScore(part: SparePart): number {
+  if (!part.harga) return -1;
+  return part.harga.max ?? part.harga.min ?? -1;
+}
+
+const severityMeta = {
+  ringan: {
+    label: "Ringan",
+    pct: 34,
+    bar: "bg-good",
+    note: "Umumnya bisa ditangani sendiri.",
+    chip: "border-good/40 bg-good/10 text-good",
+  },
+  sedang: {
+    label: "Sedang",
+    pct: 67,
+    bar: "bg-warn",
+    note: "Perlu pengecekan lebih lanjut.",
+    chip: "border-warn/40 bg-warn/10 text-warn",
+  },
+  berat: {
+    label: "Berat",
+    pct: 100,
+    bar: "bg-bad",
+    note: "Sebaiknya segera ke bengkel.",
+    chip: "border-bad/40 bg-bad/10 text-bad",
+  },
+} as const;
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Tombol Share WhatsApp
@@ -148,26 +184,27 @@ function ShareWAButton({ data, motor }: { data: ResultData; motor?: string }) {
 
   return (
     <button
+      type="button"
       onClick={handleShare}
-      className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${
+      className={`flex w-full items-center justify-center gap-2 border py-3 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${
         copied
-          ? "bg-green-500 text-white"
-          : "bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-sm hover:shadow-md hover:-translate-y-0.5"
+          ? "border-good bg-good/10 text-good"
+          : "border-line-strong text-ink hover:border-[#25D366] hover:text-[#128C4A] dark:hover:text-[#4ADE80]"
       }`}
     >
       {copied ? (
-        <>✅ Membuka WhatsApp…</>
+        <>✓ Membuka WhatsApp…</>
       ) : (
         <>
           <svg
-            xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="currentColor"
-            className="w-4 h-4"
+            className="h-4 w-4 text-[#25D366]"
+            aria-hidden="true"
           >
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
           </svg>
-          Kirim ke Bengkel via WhatsApp
+          Kirim ke bengkel via WhatsApp
         </>
       )}
     </button>
@@ -184,95 +221,108 @@ export function ResultCard({
   data: ResultData;
   motor?: string;
 }) {
-  const severityColors = {
-    ringan: "bg-green-100 text-green-800 border-green-200",
-    sedang: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    berat: "bg-red-100 text-red-800 border-red-200",
-  };
-
+  const sm = severityMeta[data.tingkat_keparahan];
   const kp = keputusanConfig[data.keputusan.label];
+  // Aturan proyek: tampilkan dari harga tertinggi ke termurah.
+  const spareparts = [...data.sparepart].sort((a, b) => priceScore(b) - priceScore(a));
 
   return (
     <div className="w-full space-y-4 text-left">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
-          Hasil Analisa
-        </span>
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-bold border ${
-            severityColors[data.tingkat_keparahan]
-          }`}
-        >
-          {data.tingkat_keparahan.toUpperCase()}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="mono-label">Hasil analisa</span>
+        <span className={`border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${sm.chip}`}>
+          {data.tingkat_keparahan}
         </span>
       </div>
 
       {/* Ringkasan */}
-      <p className="text-slate-700 leading-relaxed text-sm">{data.ringkasan}</p>
+      <p className="text-sm leading-relaxed text-ink">{data.ringkasan}</p>
 
-      {/* Kemungkinan Penyebab */}
+      {/* Tingkat keparahan */}
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="mono-label">Tingkat keparahan</span>
+          <span className="text-[11px] font-semibold text-muted">{sm.label}</span>
+        </div>
+        <div className="h-1.5 overflow-hidden bg-line">
+          <div
+            className={`severity-bar h-full ${sm.bar}`}
+            style={{ width: `${sm.pct}%` }}
+          />
+        </div>
+        <p className="mt-1 text-[10px] text-faint">{sm.note}</p>
+      </div>
+
+      {/* Kemungkinan penyebab */}
       {data.kemungkinan_penyebab.length > 0 && (
         <div>
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
-            Kemungkinan Penyebab
-          </h3>
-          <ul className="list-disc list-inside space-y-1 text-sm text-slate-600">
+          <h3 className="mono-label mb-2">Kemungkinan penyebab</h3>
+          <ol className="border-t border-line">
             {data.kemungkinan_penyebab.map((cause, i) => (
-              <li key={i}>{cause}</li>
+              <li
+                key={i}
+                className="flex gap-2.5 border-b border-line py-2 text-sm leading-snug text-muted"
+              >
+                <span className="font-mono text-[10px] text-faint">{i + 1}.</span>
+                <span>{cause}</span>
+              </li>
             ))}
-          </ul>
+          </ol>
         </div>
       )}
 
       {/* Keputusan */}
-      <div className={`rounded-xl border p-4 ${kp.bg} ${kp.border}`}>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-lg">{kp.icon}</span>
-          <span className={`font-bold text-sm ${kp.textColor}`}>
+      <div className={`border p-4 ${kp.bg} ${kp.border}`}>
+        <div className="flex items-center gap-2">
+          <span className={`flex h-5 w-5 items-center justify-center border border-current text-[10px] font-bold ${kp.label}`}>
+            {kp.icon}
+          </span>
+          <span className={`text-sm font-bold ${kp.label}`}>
             {data.keputusan.label}
           </span>
         </div>
-        <p className={`text-xs leading-relaxed ${kp.subColor}`}>
+        <p className={`mt-2 text-xs leading-relaxed ${kp.body}`}>
           {data.keputusan.alasan}
         </p>
       </div>
 
       {/* Panduan DIY */}
       {data.bisa_diy && data.langkah_diy.length > 0 && (
-        <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
-          <h3 className="text-xs font-semibold text-blue-900 mb-2 uppercase tracking-wide">
-            Panduan Perbaikan Mandiri
-          </h3>
-          <ol className="list-decimal list-inside space-y-1.5 text-sm text-blue-800">
+        <div className="border border-line p-4">
+          <h3 className="mono-label text-accent-deep">Langkah mandiri</h3>
+          <ol className="mt-2 space-y-2">
             {data.langkah_diy.map((step, i) => (
-              <li key={i}>{step}</li>
+              <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-muted">
+                <span className="font-mono text-[10px] text-faint">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>{step}</span>
+              </li>
             ))}
           </ol>
         </div>
       )}
 
-      {/* Wajib ke bengkel banner */}
+      {/* Wajib bengkel */}
       {data.wajib_ke_bengkel && (
-        <div className="p-4 bg-orange-50 rounded-xl border border-orange-100 flex items-start gap-3">
-          <span className="text-orange-500 mt-0.5 text-base">⚠️</span>
-          <div>
-            <p className="text-xs font-semibold text-orange-900">Wajib ke Bengkel</p>
-            <p className="text-xs text-orange-800 mt-0.5">
-              Masalah ini melibatkan sistem vital. Jangan mencoba memperbaiki sendiri demi keselamatan.
-            </p>
-          </div>
+        <div className="border-l-2 border-bad bg-bad/5 p-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-bad">
+            Wajib ke bengkel
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            Masalah ini menyangkut sistem vital. Jangan coba perbaiki sendiri
+            demi keselamatan.
+          </p>
         </div>
       )}
 
       {/* Sparepart */}
       {data.sparepart.length > 0 && (
         <div>
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
-            Rekomendasi Sparepart
-          </h3>
-          <div className="space-y-3">
-            {data.sparepart.map((part, i) => {
+          <h3 className="mono-label mb-2">Rekomendasi sparepart</h3>
+          <div className="space-y-2.5">
+            {spareparts.map((part, i) => {
               const hasPartPrice =
                 part.harga && (part.harga.min !== null || part.harga.max !== null);
               const hasJasa =
@@ -280,85 +330,64 @@ export function ResultCard({
                 (part.biaya_jasa.min !== null || part.biaya_jasa.max !== null);
 
               return (
-                <div
-                  key={i}
-                  className="p-3.5 border border-slate-100 rounded-xl bg-white shadow-sm"
-                >
-                  {/* Nama + tier */}
-                  <div className="flex justify-between items-start gap-2 mb-1.5">
-                    <span className="font-semibold text-sm text-slate-900 leading-tight">
+                <div key={i} className="border border-line bg-paper p-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-sm font-semibold leading-tight text-ink">
                       {part.nama}
                     </span>
-                    <span
-                      className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold shrink-0 ${
-                        tierBadgeClass[part.tingkat]
-                      }`}
-                    >
-                      {part.tingkat}
+                    <span className={`shrink-0 border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${tierClass[part.tingkat]}`}>
+                      {tierLabel[part.tingkat]}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 mb-0.5">
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
                     {part.catatan_kecocokan}
                   </p>
-                  <p className="text-[10px] text-slate-400 italic mb-3">
+                  <p className="mt-0.5 text-[10px] italic text-faint">
                     {part.catatan_keawetan}
                   </p>
 
-                  {/* Estimasi Biaya */}
-                  <div className="pt-2.5 border-t border-slate-100 space-y-1.5">
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
-                      Estimasi Biaya
-                    </p>
-
-                    {/* Harga part */}
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs text-slate-500">Harga part</span>
+                  <div className="mt-3 space-y-1.5 border-t border-line pt-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] text-faint">Harga part</span>
                       {hasPartPrice ? (
                         <div className="text-right">
-                          <span className="text-xs font-bold text-blue-700">
+                          <span className="font-mono text-[11px] font-bold text-accent-deep">
                             {formatRange(part.harga!.min, part.harga!.max)}
                           </span>
-                          {part.harga!.sumber_url && (
+                          {part.harga!.sumber_url ? (
                             <a
                               href={part.harga!.sumber_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block text-[10px] text-blue-500 underline hover:text-blue-700"
+                              className="mt-0.5 block text-[9px] text-faint underline underline-offset-2 hover:text-accent-deep"
                             >
                               Sumber · {part.harga!.tanggal}
                             </a>
-                          )}
-                          {!part.harga!.sumber_url && (
-                            <span className="block text-[10px] text-slate-400">
-                              per {part.harga!.tanggal}
+                          ) : (
+                            <span className="mt-0.5 block text-[9px] text-faint">
+                              Diperoleh: {part.harga!.tanggal}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400 italic">
+                        <span className="text-[11px] italic text-faint">
                           Belum ditemukan
                         </span>
                       )}
                     </div>
 
-                    {/* Biaya jasa */}
                     {part.biaya_jasa !== null && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-slate-500">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-faint">
                           Jasa bengkel{" "}
-                          <span className="text-[10px] text-slate-400 italic">
-                            (perkiraan kasar)
-                          </span>
+                          <span className="text-[9px] italic">(kasar)</span>
                         </span>
                         {hasJasa ? (
-                          <span className="text-xs font-bold text-emerald-700">
-                            {formatRange(
-                              part.biaya_jasa!.min,
-                              part.biaya_jasa!.max
-                            )}
+                          <span className="font-mono text-[11px] font-bold text-good">
+                            {formatRange(part.biaya_jasa!.min, part.biaya_jasa!.max)}
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">
+                          <span className="text-[11px] italic text-faint">
                             tidak tersedia
                           </span>
                         )}
@@ -369,20 +398,18 @@ export function ResultCard({
               );
             })}
           </div>
-          <p className="mt-2 text-[10px] text-slate-400 italic">
+          <p className="mt-2 text-[10px] italic text-faint">
             * Harga dapat berbeda tiap penjual, kota, dan bengkel.
           </p>
         </div>
       )}
 
-      {/* Tombol Share WhatsApp */}
-      <div className="pt-2">
+      <div className="pt-1">
         <ShareWAButton data={data} motor={motor} />
       </div>
 
-      {/* Disclaimer */}
-      <div className="pt-3 border-t border-slate-100">
-        <p className="text-[10px] text-slate-400 italic leading-relaxed">
+      <div className="border-t border-line pt-3">
+        <p className="text-[10px] italic leading-relaxed text-faint">
           {data.disclaimer}
         </p>
       </div>

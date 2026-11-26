@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DiagnosaApp from "@/components/DiagnosaApp";
 
 export const metadata: Metadata = {
-  title: "Diagnosa Motor — Motor Diagnosa",
+  title: "Diagnosa Motor",
   description:
     "Ceritakan keluhan motor Anda dan dapatkan perkiraan penyebab, sparepart, serta biaya servis.",
 };

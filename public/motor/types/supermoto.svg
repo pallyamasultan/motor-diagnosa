@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Siluet motor supermoto">
+  <g fill="#64748b">
+    <path d="M46 102 L52 80 L82 76 L108 72 L124 74 L132 84 L128 98 L116 108 L80 114 L64 110 Z"/>
+    <rect x="120" y="66" width="6" height="28" rx="3" transform="rotate(8 123 66)"/>
+    <path d="M140 94 L176 84 L180 92 L150 104 Z"/>
+  </g>
+  <circle cx="62" cy="118" r="24" fill="none" stroke="#64748b" stroke-width="8"/>
+  <circle cx="178" cy="118" r="24" fill="none" stroke="#64748b" stroke-width="8"/>
+</svg>

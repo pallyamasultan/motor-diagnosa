@@ -3,8 +3,14 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { ResultCard, type ResultData } from "@/components/ResultCard";
+import { EmergencyCard } from "@/components/EmergencyCard";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MotorImage } from "@/components/MotorImage";
+import { GarageLogo } from "@/components/GarageLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { MOTOR_DATA, type BrandId } from "@/knowledge/motor-data";
 import { saveRiwayat } from "@/lib/riwayat";
+import type { EmergencyResponsePayload } from "@/lib/safety";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Types
@@ -38,7 +44,14 @@ interface ErrorMessage {
   content: string;
 }
 
-type ChatMessage = UserMessage | TanyaMessage | HasilMessage | ErrorMessage;
+interface DaruratMessage {
+  id: string;
+  role: "assistant";
+  kind: "darurat";
+  data: EmergencyResponsePayload;
+}
+
+type ChatMessage = UserMessage | TanyaMessage | HasilMessage | ErrorMessage | DaruratMessage;
 
 interface HistoryEntry {
   role: "user" | "assistant";
@@ -53,39 +66,119 @@ function generateId() {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// SelectionScreen – Halaman Pemilihan Motor
+// Header ringkas khusus halaman diagnosa
 // ──────────────────────────────────────────────────────────────────────────────
-function SelectionScreen({ onSelect }: { onSelect: (motorName: string) => void }) {
-  const [activeBrand, setActiveBrand] = useState<BrandId | null>(null);
+function AppHeader() {
+  return (
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-paper px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <GarageLogo size="md" />
+        <span className="mono-label hidden border-l border-line pl-4 sm:inline">
+          Ruang diagnosa
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <Link href="/" className="btn btn-outline btn-sm hidden sm:inline-flex">
+          Beranda
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// SelectionScreen – pemilihan motor
+// ──────────────────────────────────────────────────────────────────────────────
+function SelectionScreen({
+  onSelect,
+  initialBrand = null,
+}: {
+  onSelect: (motorName: string) => void;
+  initialBrand?: BrandId | null;
+}) {
+  const [activeBrand, setActiveBrand] = useState<BrandId | null>(initialBrand);
 
   if (!activeBrand) {
     return (
-      <div className="flex flex-col h-full bg-slate-50 p-6 items-center justify-center animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-10">
-            <span className="text-6xl mb-4 block drop-shadow-sm">🏍️</span>
-            <h1 className="text-2xl font-extrabold text-slate-900 mb-2 tracking-tight">Motor Diagnosa</h1>
-            <p className="text-sm text-slate-500 leading-relaxed px-4">
-              Pilih merk motor Anda untuk memulai diagnosa masalah atau cari inspirasi modifikasi.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
-            {(Object.keys(MOTOR_DATA) as BrandId[]).map((key) => {
-              const brand = MOTOR_DATA[key];
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveBrand(key)}
-                  className="flex flex-col items-center justify-center p-6 rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all group focus:outline-none focus:ring-4 focus:ring-slate-100"
-                >
-                  <div className={`w-14 h-14 rounded-full ${brand.color} flex items-center justify-center mb-3 text-white font-bold text-2xl shadow-inner group-hover:scale-110 transition-transform`}>
-                    {brand.name[0]}
+      <div className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-12">
+        <div className="grid border border-line lg:grid-cols-12">
+          {/* Kiri */}
+          <div className="flex flex-col justify-between border-b border-line bg-surface p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="accent-bar" />
+                <span className="kicker text-accent-deep">Langkah 01 / 03</span>
+              </div>
+              <h1 className="display mt-6 text-4xl text-ink sm:text-5xl">
+                Pilih
+                <br />
+                <span className="serif-accent text-accent-deep">motormu.</span>
+              </h1>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+                Setelah motor dipilih, kamu bisa langsung bercerita dengan
+                bahasa sehari-hari. Tidak ada akun, tidak ada formulir panjang.
+              </p>
+            </div>
+
+            <ol className="mt-10 border-t border-line">
+              {[
+                ["01", "Pilih merek & tipe", "atau langsung tulis modelnya"],
+                ["02", "Ceritakan keluhan", "suara, getaran, atau perubahan rasa"],
+                ["03", "Baca kartu hasil", "penyebab, biaya, dan saran tindakan"],
+              ].map(([nomor, judul, teks]) => (
+                <li key={nomor} className="flex gap-3 border-b border-line py-3">
+                  <span className="font-mono text-[10px] text-faint">{nomor}</span>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{judul}</p>
+                    <p className="text-[11px] text-faint">{teks}</p>
                   </div>
-                  <span className="font-semibold text-slate-800">{brand.name}</span>
-                </button>
-              );
-            })}
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Kanan */}
+          <div className="p-6 sm:p-8 lg:col-span-7">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="mono-label">Merek motor</p>
+              <span className="font-mono text-[10px] text-faint">
+                {Object.keys(MOTOR_DATA).length} merek
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 border-l border-t border-line">
+              {(Object.keys(MOTOR_DATA) as BrandId[]).map((key) => {
+                const brand = MOTOR_DATA[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActiveBrand(key)}
+                    className="group flex flex-col items-start justify-between gap-6 border-b border-r border-line bg-paper p-4 text-left transition-colors hover:bg-surface sm:p-5"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center bg-white p-1.5 ring-1 ring-line">
+                      <BrandLogo brand={brand} size="md" />
+                    </span>
+                    <span className="w-full">
+                      <span className="block text-base font-bold text-ink transition-colors group-hover:text-accent-deep sm:text-lg">
+                        {brand.name}
+                      </span>
+                      <span className="mono-label mt-1 block">
+                        {brand.models.length} tipe
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 border-l-2 border-accent bg-surface px-4 py-3">
+              <p className="text-[11px] leading-relaxed text-muted">
+                Motormu tidak ada di daftar? Pilih merek terdekat lalu tulis
+                modelnya di kolom keluhan.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -95,38 +188,64 @@ function SelectionScreen({ onSelect }: { onSelect: (motorName: string) => void }
   const brand = MOTOR_DATA[activeBrand];
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 p-6 items-center pt-12 md:justify-center animate-in slide-in-from-right-4 duration-300">
-      <div className="w-full max-w-md flex flex-col h-full">
-        <button 
-          onClick={() => setActiveBrand(null)}
-          className="flex items-center gap-2 text-sm font-medium text-slate-500 mb-8 hover:text-slate-800 transition-colors w-fit"
-        >
-          <span className="text-lg leading-none">&larr;</span> Kembali
-        </button>
-        
-        <div className="mb-6 flex items-center gap-4 px-2">
-           <div className={`w-12 h-12 rounded-full ${brand.color} shadow-inner flex items-center justify-center text-white font-bold text-xl shrink-0`}>
-              {brand.name[0]}
-           </div>
-           <div>
-             <h2 className="text-xl font-bold text-slate-900 leading-tight">Pilih Tipe Motor</h2>
-             <p className="text-sm text-slate-500 font-medium">{brand.name}</p>
-           </div>
+    <div className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-12">
+      <div className="grid border border-line lg:grid-cols-12">
+        <div className="flex flex-col justify-between border-b border-line bg-surface p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+          <div>
+            <button
+              type="button"
+              onClick={() => setActiveBrand(null)}
+              className="link-arrow"
+            >
+              <span aria-hidden="true">←</span> Ganti merek
+            </button>
+            <div className="mt-8 flex h-14 w-14 items-center justify-center bg-white p-2 ring-1 ring-line">
+              <BrandLogo brand={brand} size="lg" />
+            </div>
+            <h1 className="display mt-5 text-4xl text-ink sm:text-5xl">
+              {brand.name}
+            </h1>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+              Pilih tipe yang paling dekat dengan motormu. Tahun boleh berbeda —
+              gejalanya biasanya mirip.
+            </p>
+          </div>
+          <p className="mono-label mt-8 hidden lg:block">
+            {String(brand.models.length).padStart(2, "0")} tipe tersedia
+          </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-2 pb-6 space-y-2.5">
-          {brand.models.map((model) => (
-            <button
-              key={model.id}
-              onClick={() => onSelect(`${brand.name} ${model.name}`)}
-              className="w-full flex items-center justify-between p-4 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:ring-2 hover:ring-blue-100 hover:bg-blue-50/50 transition-all text-left group focus:outline-none"
-            >
-              <span className="font-bold text-slate-700 group-hover:text-blue-700 transition-colors">{model.name}</span>
-              <span className="text-[10px] font-bold px-2 py-1 bg-slate-100 group-hover:bg-blue-100 group-hover:text-blue-600 text-slate-500 uppercase tracking-wider rounded-md transition-colors">
-                {model.type}
-              </span>
-            </button>
-          ))}
+        <div className="flex flex-col p-4 sm:p-6 lg:col-span-7">
+          <div className="flex items-baseline justify-between gap-3 pb-3">
+            <p className="mono-label">Pilih tipe</p>
+            <p className="mono-label lg:hidden">{brand.models.length} tipe</p>
+          </div>
+
+          <div className="max-h-[52vh] space-y-2 overflow-y-auto pr-1 lg:max-h-[58vh]">
+            {brand.models.map((model) => (
+              <button
+                key={model.id}
+                type="button"
+                onClick={() => onSelect(`${brand.name} ${model.name}`)}
+                className="group flex w-full items-center gap-3 border border-line bg-paper p-2.5 text-left transition-colors hover:border-accent hover:bg-surface"
+              >
+                <div className="w-12 shrink-0">
+                  <MotorImage brand={brand} model={model} ratio="square" />
+                </div>
+                <span className="flex-1 pr-2">
+                  <span className="block text-sm font-semibold text-ink transition-colors group-hover:text-accent-deep">
+                    {model.name}
+                  </span>
+                  <span className="mono-label mt-0.5 block">
+                    {model.type} · {model.tahun}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-xs text-faint transition-colors group-hover:text-accent-deep">
+                  →
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -134,7 +253,7 @@ function SelectionScreen({ onSelect }: { onSelect: (motorName: string) => void }
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// MotorBar – hanya tampil di mobile (header bar)
+// Bar motor (mobile)
 // ──────────────────────────────────────────────────────────────────────────────
 function MotorBar({
   motor,
@@ -144,16 +263,15 @@ function MotorBar({
   onChangeMotor: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50">
-      <div className="flex flex-col">
-        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Motor Aktif</span>
-        <span className="text-sm font-extrabold text-slate-800 truncate">
-          {motor}
-        </span>
+    <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 md:hidden">
+      <div className="min-w-0">
+        <p className="mono-label">Motor aktif</p>
+        <p className="truncate text-sm font-bold text-ink">{motor}</p>
       </div>
       <button
+        type="button"
         onClick={onChangeMotor}
-        className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 shadow-sm hover:bg-slate-100 hover:text-slate-900 transition-colors"
+        className="shrink-0 border border-line bg-paper px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent-deep"
       >
         Ganti
       </button>
@@ -162,7 +280,7 @@ function MotorBar({
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// MotorSidebar – hanya tampil di desktop (md+)
+// Sidebar (desktop)
 // ──────────────────────────────────────────────────────────────────────────────
 function MotorSidebar({
   motor,
@@ -185,47 +303,30 @@ function MotorSidebar({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200 bg-white h-full overflow-y-auto">
-      {/* Logo */}
-      <div className="px-5 py-5 border-b border-slate-100">
-        <Link href="/" className="flex items-center gap-2 mb-1">
-          <span className="text-2xl">🔧</span>
-          <span className="text-base font-bold text-slate-900 tracking-tight">
-            Motor Diagnosa
-          </span>
-        </Link>
-        <p className="text-[11px] text-slate-400 leading-relaxed">
-          Asisten AI cerdas untuk keluhan &amp; modifikasi motor.
-        </p>
-      </div>
-
-      {/* Motor info */}
-      <div className="px-5 py-4 border-b border-slate-100 bg-blue-50/30">
-        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-          Motor Aktif
-        </label>
-        <div className="font-extrabold text-sm text-slate-800 mb-3">{motor}</div>
+    <aside className="hidden h-full w-[272px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface md:flex">
+      <div className="border-b border-line p-5">
+        <p className="mono-label">Motor aktif</p>
+        <p className="mt-1.5 text-base font-bold leading-tight text-ink">{motor}</p>
         <button
+          type="button"
           onClick={onChangeMotor}
           disabled={disabled}
-          className="w-full rounded-xl bg-white border border-slate-200 shadow-sm py-2 text-xs font-semibold text-slate-600 disabled:opacity-40 hover:bg-slate-50 hover:text-slate-900 transition-all"
+          className="mt-3 w-full border border-line bg-paper py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-40"
         >
-          Ganti Motor
+          Ganti motor
         </button>
       </div>
 
-      {/* Contoh pertanyaan */}
-      <div className="px-5 py-4 flex-1">
-        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">
-          Coba Tanyakan
-        </p>
-        <div className="space-y-1.5">
+      <div className="flex-1 p-5">
+        <p className="mono-label">Coba tanyakan</p>
+        <div className="mt-3 space-y-1.5">
           {examples.map((ex) => (
             <button
               key={ex}
+              type="button"
               onClick={() => onSend(ex)}
               disabled={disabled}
-              className="w-full text-left text-xs px-3 py-2 rounded-xl border border-slate-100 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 disabled:opacity-40 transition-colors"
+              className="w-full border border-line bg-paper px-3 py-2 text-left text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent-deep disabled:opacity-40"
             >
               {ex}
             </button>
@@ -233,16 +334,14 @@ function MotorSidebar({
         </div>
       </div>
 
-      {/* Disclaimer */}
-      <div className="px-5 py-4 border-t border-slate-100">
-        <p className="text-[10px] text-slate-400 leading-relaxed italic">
-          Hasil adalah estimasi awal. Selalu konsultasikan ke mekanik profesional.
+      <div className="border-t border-line p-5">
+        <p className="text-[10px] leading-relaxed text-faint">
+          Hasil adalah estimasi awal. Rem, kelistrikan, dan bahan bakar selalu
+          ke mekanik.
         </p>
-        <Link
-          href="/"
-          className="mt-3 inline-block text-xs font-semibold text-blue-600 hover:text-blue-700"
-        >
-          ← Kembali ke beranda
+        <Link href="/riwayat" className="link-arrow mt-4">
+          Riwayat lokal
+          <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </aside>
@@ -254,15 +353,18 @@ function MotorSidebar({
 // ──────────────────────────────────────────────────────────────────────────────
 function TypingIndicator() {
   return (
-    <div className="flex items-end gap-2 max-w-[80%] animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center shrink-0 text-xs">
-        🔧
-      </div>
-      <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
-        <div className="flex gap-1 items-center h-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" />
+    <div className="anim-fade-in flex flex-col gap-2">
+      <span className="mono-label">Garage 77</span>
+      <div className="max-w-md border border-line bg-surface px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex gap-1">
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent [animation-delay:0.15s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent [animation-delay:0.3s]" />
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
+            Membaca keluhan…
+          </span>
         </div>
       </div>
     </div>
@@ -270,7 +372,7 @@ function TypingIndicator() {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// ChatBubble – satu pesan
+// ChatBubble
 // ──────────────────────────────────────────────────────────────────────────────
 function ChatBubble({
   message,
@@ -285,8 +387,8 @@ function ChatBubble({
 }) {
   if (message.role === "user") {
     return (
-      <div className="flex justify-end animate-in fade-in slide-in-from-right-2 duration-300">
-        <div className="max-w-[80%] bg-blue-600 text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-sm shadow-sm">
+      <div className="anim-fade-in flex justify-end">
+        <div className="max-w-[85%] bg-ink px-4 py-2.5 text-sm leading-relaxed text-paper">
           {message.content}
         </div>
       </div>
@@ -294,40 +396,43 @@ function ChatBubble({
   }
 
   return (
-    <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
-      <div className="flex items-end gap-2">
-        <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center shrink-0 text-xs shadow-sm">
-          🔧
-        </div>
-        <div className="max-w-[88%] w-full">
-          {message.kind === "tanya" && (
-            <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
-              <p className="text-sm text-slate-800 leading-relaxed">
-                {message.pertanyaan}
-              </p>
-            </div>
-          )}
-          {message.kind === "hasil" && (
-            <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-4 shadow-sm w-full">
-              <ResultCard data={message.data} motor={motor} />
-            </div>
-          )}
-          {message.kind === "error" && (
-            <div className="bg-red-50 border border-red-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
-              <p className="text-sm text-red-700 font-medium">{message.content}</p>
-            </div>
-          )}
-        </div>
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
+        <span className="mono-label">Garage 77</span>
+
+        {message.kind === "tanya" && (
+          <div className="max-w-[92%] border border-line bg-surface px-4 py-3">
+            <p className="text-sm leading-relaxed text-ink">{message.pertanyaan}</p>
+          </div>
+        )}
+
+        {message.kind === "hasil" && (
+          <div className="w-full border border-line bg-surface p-4 sm:p-5">
+            <ResultCard data={message.data} motor={motor} />
+          </div>
+        )}
+
+        {message.kind === "darurat" && (
+          <div className="w-full">
+            <EmergencyCard data={message.data} />
+          </div>
+        )}
+
+        {message.kind === "error" && (
+          <div className="max-w-[92%] border-l-2 border-bad bg-bad/5 px-4 py-3">
+            <p className="text-sm font-medium text-bad">{message.content}</p>
+          </div>
+        )}
       </div>
 
-      {/* Tombol quick reply hanya untuk pesan tanya AI terakhir */}
       {message.kind === "tanya" && isLastAI && onQuickReply && (
-        <div className="flex flex-wrap gap-2 pl-9">
+        <div className="flex flex-wrap gap-2">
           {message.opsi.map((opsi, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => onQuickReply(opsi)}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 active:bg-blue-200 transition-all shadow-sm"
+              className="border border-line bg-paper px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent-deep"
             >
               {opsi}
             </button>
@@ -339,7 +444,7 @@ function ChatBubble({
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Main Page
+// Main
 // ──────────────────────────────────────────────────────────────────────────────
 export function DiagnosaApp() {
   const [motor, setMotor] = useState("");
@@ -347,58 +452,57 @@ export function DiagnosaApp() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [askCount, setAskCount] = useState(0);
-  // Query dari URL ?q= atau ?motor= yang belum dikirim ke AI
   const [pendingQuery, setPendingQuery] = useState<string | null>(null);
-  // Keluhan pertama dalam sesi ini (untuk konteks riwayat)
   const [firstKeluhan, setFirstKeluhan] = useState("");
+  const [presetBrand, setPresetBrand] = useState<BrandId | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Restore state saat halaman dimuat.
-  // Prioritas baca URL:
-  //   ?motor=       → set motor, kosongkan riwayat
-  //   ?q=           → simpan sebagai pendingQuery, akan dikirim ke AI setelah motor diketahui
-  //   ?motor= + ?q= → set motor langsung lalu kirim query (dari chip di halaman detail motor)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const presetMotor = params.get("motor");
     const presetQuery = params.get("q");
+    const brandParam = params.get("brand");
+    const resolvedBrand =
+      brandParam && brandParam in MOTOR_DATA ? (brandParam as BrandId) : null;
 
-    // Bersihkan URL lebih awal
-    if (presetMotor || presetQuery) {
+    if (presetMotor || presetQuery || resolvedBrand) {
       window.history.replaceState(null, "", "/diagnosa");
     }
 
     if (presetMotor) {
-      // Motor sudah diketahui dari URL
       setMotor(presetMotor);
       setMessages([]);
       setAskCount(0);
       localStorage.setItem(LS_MOTOR_KEY, presetMotor);
       sessionStorage.removeItem(SS_HISTORY_KEY);
-      // Jika ada query sekaligus, langsung kirim setelah mount
       if (presetQuery) {
-        setTimeout(() => sendMessage(presetQuery), 150);
+        setTimeout(() => sendMessage(presetQuery, presetMotor), 150);
       }
       return;
     }
 
-    // Motor tidak dari URL, coba dari localStorage
+    if (resolvedBrand) {
+      setPresetBrand(resolvedBrand);
+      if (presetQuery) {
+        setPendingQuery(presetQuery);
+      }
+      return;
+    }
+
     const savedMotor = localStorage.getItem(LS_MOTOR_KEY);
     if (savedMotor) {
       setMotor(savedMotor);
-      // Jika ada pending query dari chip beranda (?q=), langsung kirim
       if (presetQuery) {
         setMessages([]);
         setAskCount(0);
         sessionStorage.removeItem(SS_HISTORY_KEY);
-        setTimeout(() => sendMessage(presetQuery), 150);
+        setTimeout(() => sendMessage(presetQuery, savedMotor), 150);
         return;
       }
     }
 
-    // Restore riwayat session (hanya jika tidak ada ?q=)
     if (!presetQuery) {
       const savedHistory = sessionStorage.getItem(SS_HISTORY_KEY);
       if (savedHistory) {
@@ -412,20 +516,16 @@ export function DiagnosaApp() {
       }
     }
 
-    // Jika tidak ada motor di localStorage tapi ada ?q=, simpan sebagai pending
     if (presetQuery && !savedMotor) {
       setPendingQuery(presetQuery);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
-  // Scroll otomatis ke bawah
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  // Auto-save riwayat chat ke sessionStorage
   useEffect(() => {
     if (motor) {
       sessionStorage.setItem(
@@ -446,15 +546,15 @@ export function DiagnosaApp() {
         result.push({ role: "assistant", content: "[Hasil analisa diberikan]" });
       }
     }
-    return result.slice(-10); // hanya kirim 10 terakhir agar prompt tidak kebesaran
+    return result.slice(-10);
   }, []);
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, motorOverride?: string) => {
+      const activeMotor = motorOverride ?? motor;
       const trimmed = text.trim();
-      if (!trimmed || isLoading || !motor) return;
+      if (!trimmed || isLoading || !activeMotor) return;
 
-      // Catat keluhan pertama sesi untuk riwayat
       if (!firstKeluhan) {
         setFirstKeluhan(trimmed);
       }
@@ -479,7 +579,7 @@ export function DiagnosaApp() {
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ motor, message: trimmed, history, askCount }),
+          body: JSON.stringify({ motor: activeMotor, message: trimmed, history, askCount }),
         });
 
         const data = await response.json();
@@ -487,35 +587,64 @@ export function DiagnosaApp() {
         if (!response.ok) {
           setMessages((prev) => [
             ...prev,
-            { id: generateId(), role: "assistant", kind: "error", content: data.error || "Terjadi kesalahan." } as ErrorMessage,
+            {
+              id: generateId(),
+              role: "assistant",
+              kind: "error",
+              content: data.error || "Terjadi kesalahan.",
+            } as ErrorMessage,
           ]);
           return;
         }
 
-        if (data.jenis === "tanya") {
+        if (data.jenis === "darurat") {
+          // Situasi darurat — tampilkan EmergencyCard, JANGAN simpan ke riwayat
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: generateId(),
+              role: "assistant",
+              kind: "darurat",
+              data,
+            } as DaruratMessage,
+          ]);
+          // Tidak increment askCount — darurat bukan giliran tanya
+          // Tidak panggil saveRiwayat() — respons darurat bukan diagnosa
+        } else if (data.jenis === "tanya") {
           setAskCount((c) => c + 1);
           setMessages((prev) => [
             ...prev,
-            { id: generateId(), role: "assistant", kind: "tanya", pertanyaan: data.pertanyaan, opsi: data.opsi } as TanyaMessage,
+            {
+              id: generateId(),
+              role: "assistant",
+              kind: "tanya",
+              pertanyaan: data.pertanyaan,
+              opsi: data.opsi,
+            } as TanyaMessage,
           ]);
         } else {
           setAskCount(0);
           const hasilData = data as ResultData;
           setMessages((prev) => [
             ...prev,
-            { id: generateId(), role: "assistant", kind: "hasil", data: hasilData } as HasilMessage,
+            {
+              id: generateId(),
+              role: "assistant",
+              kind: "hasil",
+              data: hasilData,
+            } as HasilMessage,
           ]);
-          // Simpan ke riwayat secara otomatis
-          saveRiwayat(
-            motor,
-            firstKeluhan || trimmed,
-            hasilData
-          );
+          saveRiwayat(activeMotor, firstKeluhan || trimmed, hasilData);
         }
       } catch {
         setMessages((prev) => [
           ...prev,
-          { id: generateId(), role: "assistant", kind: "error", content: "Koneksi gagal. Periksa jaringan Anda." } as ErrorMessage,
+          {
+            id: generateId(),
+            role: "assistant",
+            kind: "error",
+            content: "Koneksi gagal. Periksa jaringan Anda.",
+          } as ErrorMessage,
         ]);
       } finally {
         setIsLoading(false);
@@ -526,22 +655,20 @@ export function DiagnosaApp() {
 
   const handleMotorSelect = (motorName: string) => {
     setMotor(motorName);
+    setPresetBrand(null);
     localStorage.setItem(LS_MOTOR_KEY, motorName);
-    // Kosongkan pesan dan keluhan jika motor baru dipilih
     setMessages([]);
     setAskCount(0);
     setFirstKeluhan("");
-    // Jika ada pending query dari URL ?q=, kirim setelah motor dipilih
     if (pendingQuery) {
       setPendingQuery(null);
-      // Delay kecil agar state motor sudah ter-set
-      setTimeout(() => sendMessage(pendingQuery), 100);
+      setTimeout(() => sendMessage(pendingQuery, motorName), 100);
     }
   };
 
   const handleChangeMotor = () => {
-    // Reset seluruh state
     setMotor("");
+    setPresetBrand(null);
     setMessages([]);
     setAskCount(0);
     setFirstKeluhan("");
@@ -562,132 +689,136 @@ export function DiagnosaApp() {
     e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
   };
 
-  // --- RENDERING LOGIC ---
   const motorSet = motor.length > 0;
 
-  // 1. Tampilan Pemilihan Motor (Layar Utama)
   if (!motorSet) {
     return (
-      <div className="flex h-[100dvh] bg-slate-100 md:items-center md:justify-center md:p-6">
-        <div className="w-full h-full md:h-[90vh] md:max-w-5xl md:rounded-2xl md:shadow-xl md:overflow-hidden bg-slate-50 md:border md:border-slate-200 relative">
-           <SelectionScreen onSelect={handleMotorSelect} />
+      <div className="min-h-[100dvh] bg-paper">
+        <AppHeader />
+        <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center">
+          <SelectionScreen
+            key={presetBrand ?? "all-brands"}
+            initialBrand={presetBrand}
+            onSelect={handleMotorSelect}
+          />
         </div>
       </div>
     );
   }
 
-  // 2. Tampilan Chat Diagnosa
   const lastAIIndex = [...messages].reverse().findIndex((m) => m.role === "assistant");
-  const lastAIMessage = lastAIIndex !== -1 ? messages[messages.length - 1 - lastAIIndex] : undefined;
+  const lastAIMessage =
+    lastAIIndex !== -1 ? messages[messages.length - 1 - lastAIIndex] : undefined;
 
   return (
-    <div className="flex h-[100dvh] bg-slate-100 md:items-center md:justify-center md:p-6 animate-in fade-in duration-500">
-      <div className="flex w-full h-full md:h-[90vh] md:max-w-5xl md:rounded-2xl md:shadow-xl md:overflow-hidden md:border md:border-slate-200">
+    <div className="flex h-[100dvh] flex-col bg-paper">
+      <AppHeader />
 
-        {/* ── Sidebar (desktop only) ── */}
-        <MotorSidebar
-          motor={motor}
-          onChangeMotor={handleChangeMotor}
-          onSend={sendMessage}
-          disabled={isLoading}
-        />
+      <div className="flex min-h-0 flex-1 justify-center overflow-hidden">
+        <div className="flex w-full max-w-[1320px] overflow-hidden border-x border-line">
+          <MotorSidebar
+            motor={motor}
+            onChangeMotor={handleChangeMotor}
+            onSend={sendMessage}
+            disabled={isLoading}
+          />
 
-        {/* ── Area chat ── */}
-        <div className="flex flex-col flex-1 min-w-0 bg-slate-50 h-full relative">
-
-          {/* Header mobile */}
-          <header className="md:hidden shrink-0 bg-white border-b border-slate-100 shadow-sm z-10">
-            <div className="flex items-center gap-3 px-4 py-3">
-              <Link href="/" className="flex items-center gap-3">
-                <span className="text-xl">🔧</span>
-                <div>
-                  <p className="text-base font-bold text-slate-900 leading-tight">
-                    Motor Diagnosa
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    Asisten keluhan &amp; modifikasi motor
-                  </p>
-                </div>
-              </Link>
-            </div>
+          <div className="relative flex min-w-0 flex-1 flex-col bg-paper">
+            {/* Header mobile + subheader desktop */}
             <MotorBar motor={motor} onChangeMotor={handleChangeMotor} />
-          </header>
-
-          {/* Subheader desktop – nama motor aktif */}
-          <div className="hidden md:flex items-center gap-2 px-5 py-3 bg-white border-b border-slate-100 shrink-0 z-10 shadow-sm">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Mendiagnosa:</span>
-            <span className="text-sm font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">{motor}</span>
-          </div>
-
-          {/* Daftar pesan */}
-          <main className="flex-1 overflow-y-auto px-4 py-6 space-y-5">
-            {messages.length === 0 && (
-              <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6 animate-in zoom-in-95 duration-500">
-                <span className="text-6xl drop-shadow-sm">💬</span>
-                <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
-                  Halo! Ceritakan keluhan atau rencana modifikasi untuk <br/>
-                  <span className="font-extrabold text-slate-900 text-base">{motor}</span> Anda.
-                </p>
-                {/* Contoh cepat – hanya mobile */}
-                <div className="flex md:hidden flex-wrap justify-center gap-2 mt-4">
-                  {["Susah hidup pagi hari", "Rem bunyi saat diinjak", "Mau ganti velg"].map((ex) => (
-                    <button
-                      key={ex}
-                      onClick={() => sendMessage(ex)}
-                      className="px-4 py-2 text-xs font-semibold rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all"
-                    >
-                      {ex}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {messages.map((msg) => (
-              <ChatBubble
-                key={msg.id}
-                message={msg}
-                motor={motor}
-                onQuickReply={(text) => sendMessage(text)}
-                isLastAI={msg.id === lastAIMessage?.id}
-              />
-            ))}
-
-            {isLoading && <TypingIndicator />}
-            <div ref={messagesEndRef} />
-          </main>
-
-          {/* Input box */}
-          <footer className="shrink-0 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-4px_10px_-4px_rgba(0,0,0,0.05)]">
-            <div className="flex items-end gap-2">
-              <textarea
-                ref={textareaRef}
-                id="chat-input"
-                rows={1}
-                value={input}
-                onChange={handleTextareaChange}
-                onKeyDown={handleKeyDown}
-                disabled={isLoading}
-                placeholder="Ketik keluhan Anda... (Enter untuk kirim)"
-                className="flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-50 transition-all max-h-[120px] leading-relaxed shadow-inner"
-                style={{ height: "auto" }}
-              />
-              <button
-                id="send-button"
-                onClick={() => sendMessage(input)}
-                disabled={isLoading || !input.trim()}
-                aria-label="Kirim pesan"
-                className="shrink-0 w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center disabled:opacity-40 hover:bg-blue-700 hover:shadow-md hover:-translate-y-0.5 active:bg-blue-800 transition-all"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 translate-x-0.5">
-                  <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
-                </svg>
-              </button>
+            <div className="hidden items-center gap-2 border-b border-line bg-surface px-5 py-2.5 md:flex">
+              <span className="mono-label">Mendiagnosa</span>
+              <span className="h-3 w-px bg-line-strong" />
+              <span className="text-xs font-semibold text-ink">{motor}</span>
+              <span className="ml-auto flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
+                <span className="h-1.5 w-1.5 bg-good" />
+                Sesi aktif
+              </span>
             </div>
-            <p className="text-center text-[10px] text-slate-400 mt-3 font-medium">
-              Hasil adalah estimasi AI, bukan pengganti diagnosa mekanik resmi.
-            </p>
-          </footer>
+
+            {/* Pesan */}
+            <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+              {messages.length === 0 && (
+                <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center py-10 text-center">
+                  <span className="display text-7xl text-line-strong">01</span>
+                  <p className="mt-5 text-base font-semibold text-ink">
+                    Mulai dari satu kalimat.
+                  </p>
+                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                    Ceritakan keluhan atau rencana modifikasi untuk{" "}
+                    <span className="font-semibold text-ink">{motor}</span>.
+                    Tidak perlu istilah teknis.
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    {[
+                      "Susah hidup pagi hari",
+                      "Rem bunyi saat diinjak",
+                      "Mau ganti velg",
+                    ].map((ex) => (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() => sendMessage(ex)}
+                        className="border border-line bg-surface px-3 py-2 text-xs text-muted transition-colors hover:border-accent hover:text-accent-deep"
+                      >
+                        {ex}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mx-auto max-w-3xl space-y-5">
+                {messages.map((msg) => (
+                  <ChatBubble
+                    key={msg.id}
+                    message={msg}
+                    motor={motor}
+                    onQuickReply={(text) => sendMessage(text)}
+                    isLastAI={msg.id === lastAIMessage?.id}
+                  />
+                ))}
+                {isLoading && <TypingIndicator />}
+                <div ref={messagesEndRef} />
+              </div>
+            </main>
+
+            {/* Input */}
+            <footer className="shrink-0 border-t border-line bg-surface px-3 py-3 sm:px-5">
+              <div className="mx-auto max-w-3xl">
+                <div className="flex items-end gap-2 border border-line bg-paper p-1.5 focus-within:border-accent">
+                  <textarea
+                    ref={textareaRef}
+                    id="chat-input"
+                    rows={1}
+                    value={input}
+                    onChange={handleTextareaChange}
+                    onKeyDown={handleKeyDown}
+                    disabled={isLoading}
+                    placeholder="Ketik keluhan Anda… (Enter untuk kirim)"
+                    className="max-h-[120px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-relaxed text-ink placeholder:text-faint focus:outline-none disabled:opacity-50"
+                    style={{ height: "auto" }}
+                  />
+                  <button
+                    type="button"
+                    id="send-button"
+                    onClick={() => sendMessage(input)}
+                    disabled={isLoading || !input.trim()}
+                    aria-label="Kirim pesan"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center bg-accent text-[#0A0A0A] transition-colors hover:bg-ink hover:text-paper disabled:opacity-40"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h15M13 6l6 6-6 6" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="mt-2 text-center text-[10px] text-faint">
+                  Estimasi awal AI, bukan pengganti pemeriksaan mekanik.
+                </p>
+              </div>
+            </footer>
+          </div>
         </div>
       </div>
     </div>

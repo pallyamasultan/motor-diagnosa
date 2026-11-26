@@ -4,7 +4,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { ARTIKEL } from "@/knowledge/artikel";
 
 export const metadata: Metadata = {
-  title: "Panduan Motor — Motor Diagnosa",
+  title: "Panduan Motor",
   description:
     "Panduan singkat penanganan keluhan motor umum: mesin, rem, performa, dan perawatan.",
 };
@@ -12,64 +12,121 @@ export const metadata: Metadata = {
 export default function PanduanPage() {
   return (
     <SiteShell>
-      <div className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
-          Panduan
-        </h1>
-        <p className="text-slate-500 mb-8">
-          Penjelasan singkat beberapa keluhan motor yang paling sering muncul.
-        </p>
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <header className="grid gap-8 border-b border-line py-12 lg:grid-cols-12 lg:py-16">
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-2.5">
+              <span className="accent-bar" />
+              <span className="kicker text-accent-deep">Panduan / Ringkas</span>
+            </div>
+            <h1 className="display mt-5 text-4xl text-ink sm:text-5xl lg:text-6xl">
+              Tahu dulu.
+              <br />
+              <span className="serif-accent text-accent-deep">Baru bongkar.</span>
+            </h1>
+          </div>
+          <div className="flex flex-col justify-end lg:col-span-5">
+            <p className="max-w-md text-sm leading-relaxed text-muted">
+              Penjelasan singkat untuk keluhan yang paling sering muncul. Pakai
+              sebagai bekal saat bicara dengan mekanik, bukan sebagai izin
+              membongkar sistem yang berisiko.
+            </p>
+            <p className="mono-label mt-5">
+              {String(ARTIKEL.length).padStart(2, "0")} catatan
+            </p>
+          </div>
+        </header>
 
-        <div className="space-y-4">
-          {ARTIKEL.map((a) => (
-            <article
-              key={a.slug}
-              className="bg-white border border-slate-200 rounded-2xl p-6"
-            >
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <h2 className="text-lg font-extrabold text-slate-900">
-                  {a.judul}
-                </h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
-                  {a.kategori}
-                </span>
-              </div>
-
-              <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                {a.ringkas}
-              </p>
-
-              <ul className="space-y-1.5 mb-5">
-                {a.poin.map((p, i) => (
+        <div className="grid gap-10 py-12 lg:grid-cols-12 lg:gap-16 lg:py-16">
+          {/* Catatan samping */}
+          <aside className="lg:col-span-4">
+            <div className="lg:sticky lg:top-24">
+              <p className="mono-label">Urutan baca</p>
+              <ol className="mt-4 hidden border-t border-line lg:block">
+                {ARTIKEL.map((a, i) => (
                   <li
-                    key={i}
-                    className="flex gap-2 text-sm text-slate-600"
+                    key={a.slug}
+                    className="border-b border-line py-2.5 text-sm"
                   >
-                    <span className="text-blue-500 shrink-0">•</span>
-                    <span>{p}</span>
+                    <a
+                      href={`#${a.slug}`}
+                      className="flex gap-3 text-muted transition-colors hover:text-accent-deep"
+                    >
+                      <span className="font-mono text-[10px] text-faint">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>{a.judul}</span>
+                    </a>
                   </li>
                 ))}
-              </ul>
+              </ol>
+              <div className="mt-6 border border-line bg-surface p-4">
+                <p className="kicker text-accent-deep">Peringatan</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Rem, kelistrikan utama, dan jalur bahan bakar selalu
+                  diserahkan ke bengkel — walau gejalanya terlihat sepele.
+                </p>
+              </div>
+            </div>
+          </aside>
 
-              <Link
-                href="/diagnosa"
-                className="inline-block text-sm font-semibold text-blue-600 hover:text-blue-700"
-              >
-                Tanya motor saya →
-              </Link>
-            </article>
-          ))}
+          {/* Artikel */}
+          <div className="lg:col-span-8">
+            <div className="space-y-0 border-t border-ink">
+              {ARTIKEL.map((a, i) => (
+                <article key={a.slug} id={a.slug} className="scroll-mt-24 border-b border-line py-7">
+                  <div className="flex items-start gap-4 sm:gap-6">
+                    <span className="display shrink-0 text-3xl text-line-strong sm:text-4xl">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="chip">{a.kategori}</span>
+                        <span className="mono-label">Catatan {i + 1}</span>
+                      </div>
+                      <h2 className="mt-3 text-xl font-bold text-ink sm:text-2xl">
+                        {a.judul}
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {a.ringkas}
+                      </p>
+
+                      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                        {a.poin.map((p, idx) => (
+                          <li
+                            key={idx}
+                            className="flex gap-2 border-l border-accent/50 pl-3 text-[13px] leading-relaxed text-muted"
+                          >
+                            <span>{p}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Link
+                        href="/diagnosa"
+                        className="link-arrow mt-5 inline-flex"
+                      >
+                        Tanya kondisi motormu
+                        <span aria-hidden="true">↗</span>
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="mt-8 bg-blue-50 border border-blue-100 rounded-2xl p-6 text-center">
-          <p className="text-slate-700 mb-4">
-            Punya keluhan yang tidak ada di daftar ini?
-          </p>
-          <Link
-            href="/diagnosa"
-            className="inline-block px-5 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors"
-          >
-            🔧 Diagnosis Sekarang
+        {/* CTA */}
+        <div className="mb-12 flex flex-col items-start justify-between gap-5 border border-line bg-surface p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <p className="kicker text-accent-deep">Tidak ada di daftar?</p>
+            <p className="mt-2 max-w-md text-lg font-bold text-ink">
+              Tulis gejalanya dengan bahasamu sendiri.
+            </p>
+          </div>
+          <Link href="/diagnosa" className="btn btn-accent shrink-0">
+            Mulai diagnosa
           </Link>
         </div>
       </div>

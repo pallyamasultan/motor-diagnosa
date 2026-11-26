@@ -1,59 +1,87 @@
 import Link from "next/link";
+import { GarageLogo } from "./GarageLogo";
+
+const MENU = [
+  { href: "/diagnosa",   label: "Konsultasi Diagnosa" },
+  { href: "/motor",      label: "Katalog Motor" },
+  { href: "/modifikasi", label: "Inspirasi Modifikasi" },
+  { href: "/panduan",    label: "Panduan Perawatan" },
+  { href: "/biaya",      label: "Referensi Tarif Servis" },
+  { href: "/riwayat",    label: "Riwayat Diagnosa" },
+];
+
+const BRANDS = ["Honda", "Yamaha", "Suzuki", "Kawasaki"];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-white border-t border-slate-200 mt-auto">
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <div className="grid sm:grid-cols-3 gap-6 text-sm">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span>🔧</span>
-              <span className="font-extrabold text-slate-900">Motor Diagnosa</span>
+    <footer className="border-t border-line bg-surface">
+      <div className="mx-auto w-full max-w-[1320px] px-0 sm:px-6 lg:px-8">
+        <div className="grid border-x border-line lg:grid-cols-12">
+          {/* Identitas */}
+          <div className="border-b border-line p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+            <GarageLogo size="md" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
+              Alat bantu diagnosa awal untuk keluhan dan modifikasi tampilan
+              motor harian. Bahasa manusia, bukan bahasa bengkel yang bikin
+              bingung.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="chip">Tanpa login</span>
+              <span className="chip">Gratis</span>
+              <span className="chip">Data lokal</span>
             </div>
-            <p className="text-slate-500 leading-relaxed">
-              Asisten AI untuk keluhan dan modifikasi tampilan motor.
-            </p>
           </div>
 
-          <div>
-            <p className="font-bold text-slate-900 mb-2">Halaman</p>
-            <ul className="space-y-1.5">
-              <li>
-                <Link href="/diagnosa" className="text-slate-500 hover:text-blue-600">
-                  Diagnosa Motor
-                </Link>
-              </li>
-              <li>
-                <Link href="/motor" className="text-slate-500 hover:text-blue-600">
-                  Daftar Motor
-                </Link>
-              </li>
-              <li>
-                <Link href="/panduan" className="text-slate-500 hover:text-blue-600">
-                  Panduan
-                </Link>
-              </li>
-              <li>
-                <Link href="/biaya" className="text-slate-500 hover:text-blue-600">
-                  Referensi Biaya
-                </Link>
-              </li>
+          {/* Menu */}
+          <nav aria-label="Navigasi kaki halaman" className="border-b border-line p-6 sm:p-8 lg:col-span-3 lg:border-b-0 lg:border-r">
+            <p className="kicker text-accent-deep">Menu</p>
+            <ul className="mt-5 space-y-3">
+              {MENU.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-sm text-muted transition-colors hover:text-accent-deep"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <p className="font-bold text-slate-900 mb-2">Peringatan</p>
-            <p className="text-slate-500 leading-relaxed">
-              Semua hasil adalah estimasi awal berbasis AI, bukan pengganti
-              diagnosa mekanik resmi. Untuk masalah rem, kelistrikan, dan bahan
-              bakar, selalu konsultasi ke bengkel.
+          {/* Keamanan */}
+          <div className="p-6 sm:p-8 lg:col-span-4">
+            <p className="kicker text-accent-deep">Keamanan &amp; batasan</p>
+            <p className="mt-5 text-xs leading-relaxed text-muted">
+              Semua hasil adalah estimasi awal berbasis data, bukan pemeriksaan
+              fisik. Untuk masalah <strong className="font-semibold text-ink">rem,
+              kelistrikan utama, dan jalur bahan bakar</strong>, selalu bawa motor
+              ke bengkel fisik.
             </p>
+            <Link href="/tentang" className="link-arrow mt-6">
+              Baca cara kerja
+              <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         </div>
 
-        <div className="mt-8 pt-4 border-t border-slate-100 text-xs text-slate-400">
-          © {new Date().getFullYear()} Motor Diagnosa. Dibuat untuk pemilik
-          motor di Indonesia.
+        {/* Baris bawah */}
+        <div className="flex flex-col gap-3 border-x border-t border-line px-6 py-5 text-[11px] text-faint sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© {new Date().getFullYear()} GARAGE 77. Dibuat di Indonesia.</p>
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {BRANDS.map((brand) => (
+              <li key={brand} className="font-mono uppercase tracking-wider">
+                {brand}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Angka besar sebagai penutup */}
+        <div className="overflow-hidden border-x border-line" aria-hidden="true">
+          <p className="outline-accent display select-none px-4 pb-5 text-center text-[clamp(5rem,20vw,17rem)] leading-[0.85] sm:px-8">
+            77
+          </p>
         </div>
       </div>
     </footer>

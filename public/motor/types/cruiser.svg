@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Siluet motor cruiser">
+  <g fill="#64748b">
+    <path d="M40 102 L44 76 L72 72 L92 78 L104 90 L104 106 L92 114 L64 116 L50 112 Z"/>
+    <rect x="96" y="72" width="6" height="30" rx="3" transform="rotate(-14 99 72)"/>
+    <path d="M106 96 L160 86 L172 92 L160 106 Z"/>
+  </g>
+  <circle cx="60" cy="120" r="23" fill="none" stroke="#64748b" stroke-width="8"/>
+  <circle cx="178" cy="120" r="23" fill="none" stroke="#64748b" stroke-width="8"/>
+</svg>
