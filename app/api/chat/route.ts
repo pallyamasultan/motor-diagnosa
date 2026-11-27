@@ -10,6 +10,7 @@ import {
   buildEmergencyResponse,
   enforceSafetyFlags,
 } from "@/lib/safety";
+import { saveDiagnosis } from "@/lib/supabase";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Rate limit – 8 request per jam per pengguna (berdasarkan IP terpercaya)
@@ -310,6 +311,41 @@ ${forceResultNote}`;
         return pb - pa;
       });
       finalSpareparts.push(...filtered);
+    });
+
+    // Simpan riwayat diagnosa ke Supabase (silent fail jika belum ada tabel/gagal)
+    const initialKeluhan =
+      history.find((h) => h.role === "user")?.content || message;
+    let totalMin = 0;
+    let totalMax = 0;
+    let hasPrice = false;
+    for (const p of finalSpareparts) {
+      if (p.harga?.min != null) {
+        totalMin += p.harga.min;
+        hasPrice = true;
+      }
+      if (p.harga?.max != null) {
+        totalMax += p.harga.max;
+        hasPrice = true;
+      }
+    }
+
+    await saveDiagnosis({
+      motor,
+      keluhan: initialKeluhan,
+      hasil: {
+        mode: safeOutput.mode,
+        ringkasan: safeOutput.ringkasan,
+        kemungkinan_penyebab: safeOutput.kemungkinan_penyebab,
+        keputusan: safeOutput.keputusan,
+        bisa_diy: safeOutput.bisa_diy,
+        langkah_diy: safeOutput.langkah_diy,
+        wajib_ke_bengkel: safeOutput.wajib_ke_bengkel,
+        disclaimer: safeOutput.disclaimer,
+      },
+      sparepart: finalSpareparts,
+      harga: hasPrice ? { min: totalMin, max: totalMax } : null,
+      severity: safeOutput.tingkat_keparahan,
     });
 
     return NextResponse.json({

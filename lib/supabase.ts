@@ -27,6 +27,17 @@ export interface PriceSnapshot {
   created_at?: string;
 }
 
+export interface DiagnosisRecord {
+  id?: number;
+  motor: string;
+  keluhan: string;
+  hasil: Record<string, unknown>;
+  sparepart: unknown[];
+  harga: { min: number | null; max: number | null } | null;
+  severity: string | null;
+  created_at?: string;
+}
+
 type SupabaseRow = PriceSnapshot & { id?: number };
 
 function getSupabaseConfig(): { url: string; key: string } | null {
@@ -100,5 +111,40 @@ export async function upsertCachedPrice(
     }
   } catch (err) {
     console.error("[supabase] upsertCachedPrice error:", err);
+  }
+}
+
+/**
+ * Simpan satu hasil diagnosa ke tabel diagnoses di Supabase.
+ * Jika Supabase belum dikonfigurasi atau tabel belum ada, operasi ini di-skip secara diam-diam.
+ */
+// ponytail: simpan langsung via REST tanpa queue; upgrade ke background worker jika throughput tinggi
+export async function saveDiagnosis(
+  diagnosis: Omit<DiagnosisRecord, "id" | "created_at">
+): Promise<void> {
+  const config = getSupabaseConfig();
+  if (!config) return;
+
+  const url = `${config.url}/rest/v1/diagnoses`;
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: config.key,
+        Authorization: `Bearer ${config.key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(diagnosis),
+      // Batasi waktu simpan riwayat agar tidak menahan respons ke pengguna.
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("[supabase] saveDiagnosis failed:", res.status, text);
+    }
+  } catch (err) {
+    console.error("[supabase] saveDiagnosis error:", err);
   }
 }
