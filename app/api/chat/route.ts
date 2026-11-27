@@ -12,8 +12,9 @@ import {
 } from "@/lib/safety";
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Rate limit – hanya dihitung saat giliran memicu pencarian harga ("hasil")
+// Rate limit – 8 request per jam per pengguna (berdasarkan IP terpercaya)
 // ──────────────────────────────────────────────────────────────────────────────
+// ponytail: in-memory Map untuk rate limiting; upgrade ke Upstash/Redis saat butuh persistent multi-instance state
 const rateLimit = new Map<string, { count: number; resetTime: number }>();
 
 function isRateLimited(ip: string): boolean {
@@ -26,6 +27,22 @@ function isRateLimited(ip: string): boolean {
   if (limit.count >= 8) return true;
   limit.count++;
   return false;
+}
+
+function getClientIp(req: Request): string {
+  // Hanya gunakan header tepercaya dari reverse proxy / edge server yang di-overwrite oleh infrastruktur
+  // Client TIDAK bisa memalsukan header ini karena ditimpa di edge:
+  const cfIp = req.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp.trim();
+
+  const vercelIp = req.headers.get("x-vercel-forwarded-for");
+  if (vercelIp) return vercelIp.split(",")[0].trim();
+
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
+  // x-forwarded-for sengaja diabaikan karena mudah dipalsukan oleh client
+  return "127.0.0.1";
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -156,7 +173,7 @@ export async function POST(req: Request) {
     }
 
     const { motor, message, history, askCount } = parsed.data;
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
+    const ip = getClientIp(req);
 
     // ── Safety Check — SEBELUM Gemini dipanggil ──────────────────────────────
     // Layer deterministik: keyword matching murni, <1ms, immune terhadap prompt injection.
@@ -165,6 +182,15 @@ export async function POST(req: Request) {
       return NextResponse.json(
         buildEmergencyResponse(safetyResult.scenario, motor),
         { status: 200 }
+      );
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // ── Rate Limit Check — Batas 8 request per jam per pengguna ──────────────
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Batas penggunaan tercapai (maksimal 8 konsultasi per jam). Silakan coba lagi nanti." },
+        { status: 429 }
       );
     }
     // ─────────────────────────────────────────────────────────────────────────
@@ -246,16 +272,6 @@ ${forceResultNote}`;
     // Mencegah AI menghasilkan instruksi DIY berbahaya untuk komponen kritis.
     // Hanya berlaku untuk jenis "hasil"; tidak mengubah struktur apapun.
     const safeOutput = enforceSafetyFlags(aiOutput, message, motor);
-
-    // ────────────────────────────────────────────────────────────────────────
-    // Jenis "hasil" — cek rate limit sebelum pencarian harga
-    // ────────────────────────────────────────────────────────────────────────
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "Anda sudah banyak bertanya, coba lagi beberapa saat lagi." },
-        { status: 429 }
-      );
-    }
 
     // Ambil harga sparepart
     const partNames = safeOutput.sparepart.map((p) => p.nama);
