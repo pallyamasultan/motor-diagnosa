@@ -7,6 +7,7 @@ import { GarageLogo } from "./GarageLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS = [
+  { href: "/",           label: "Beranda",    nomor: "00" },
   { href: "/diagnosa",   label: "Diagnosa",   nomor: "01" },
   { href: "/motor",      label: "Katalog",    nomor: "02" },
   { href: "/modifikasi", label: "Modifikasi", nomor: "03" },
