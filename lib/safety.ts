@@ -498,7 +498,15 @@ export function checkEmergency(
     .replace(/\s+/g, " ") // Normalisasi whitespace
     .trim();
 
-  for (const scenario of EMERGENCY_SCENARIOS) {
+  // ponytail: reorder skenario untuk kabel alih-alih rule engine komprehensif; upgrade saat ada skenario konflik baru
+  const scenarios = normalizedText.includes("kabel")
+    ? [
+        ...EMERGENCY_SCENARIOS.filter((s) => s.id === "korsleting"),
+        ...EMERGENCY_SCENARIOS.filter((s) => s.id !== "korsleting"),
+      ]
+    : EMERGENCY_SCENARIOS;
+
+  for (const scenario of scenarios) {
     // Cek apakah ada keyword yang cocok
     const hasKeyword = scenario.keywords.some((kw) =>
       normalizedText.includes(kw.toLowerCase())
