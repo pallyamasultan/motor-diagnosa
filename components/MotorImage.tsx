@@ -7,6 +7,7 @@ import {
   motorImagePath,
   typeSilhouettePath,
   motorAltText,
+  hasMotorPhoto,
 } from "@/lib/motor-images";
 
 type MotorImageSrc = "png" | "svg" | "fallback";
@@ -38,7 +39,11 @@ export function MotorImage({
   ratio = "card",
   priority = false,
 }: MotorImageProps) {
-  const [src, setSrc] = useState<MotorImageSrc>("png");
+  const [src, setSrc] = useState<MotorImageSrc>(() =>
+    // Hanya coba PNG jika manifest mendeteksi fotonya ada. Ini menghindari
+    // request 404 untuk model yang belum punya foto asli.
+    hasMotorPhoto(brand.id, model.id) ? "png" : "svg"
+  );
   const imgRef = useRef<HTMLImageElement>(null);
   const r = RATIO[ratio];
 

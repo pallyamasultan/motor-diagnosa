@@ -82,6 +82,8 @@ export function HeroSection() {
     startY: 0,
     active: false,
     moved: false,
+    pointerId: null as number | null,
+    pressedIndex: null as number | null,
   });
 
   useEffect(() => {
@@ -109,20 +111,33 @@ export function HeroSection() {
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
+    // Simpan tile yang ditekan. Pointer capture membuat event click tidak
+    // selalu sampai ke <button>, jadi tap dipilih manual di finishDrag.
+    const tile = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-slide-index]"
+    );
+
     dragRef.current = {
       startX: event.clientX,
       startY: event.clientY,
       active: true,
       moved: false,
+      pointerId: event.pointerId,
+      pressedIndex: tile ? Number(tile.dataset.slideIndex) : null,
     };
     dragXRef.current = 0;
     setDragX(0);
     setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer sudah tidak aktif (mis. tap sangat cepat) — abaikan.
+    }
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current.active) return;
+    if (dragRef.current.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - dragRef.current.startX;
     const deltaY = event.clientY - dragRef.current.startY;
@@ -139,19 +154,30 @@ export function HeroSection() {
     }
   };
 
-  const finishDrag = () => {
+  const finishDrag = (cancelled = false) => {
     if (!dragRef.current.active) return;
 
     dragRef.current.active = false;
+    dragRef.current.pointerId = null;
     const delta = dragXRef.current;
+    const { moved, pressedIndex } = dragRef.current;
 
     setDragging(false);
 
-    if (Math.abs(delta) > Math.max(36, spacing * 0.22)) {
-      move(delta < 0 ? 1 : -1);
+    if (cancelled) {
+      dragXRef.current = 0;
+      setDragX(0);
+      return;
     }
 
-    if (dragRef.current.moved) {
+    if (Math.abs(delta) > Math.max(36, spacing * 0.22)) {
+      move(delta < 0 ? 1 : -1);
+    } else if (!moved && pressedIndex !== null) {
+      // Tap/klik singkat: pilih dealer yang ditekan.
+      setActive(pressedIndex);
+    }
+
+    if (moved) {
       window.setTimeout(() => {
         dragRef.current.moved = false;
       }, 320);
@@ -225,10 +251,12 @@ export function HeroSection() {
             onKeyDown={handleKeyDown}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={finishDrag}
+            onPointerUp={() => finishDrag(false)}
+            onPointerCancel={() => finishDrag(true)}
+            onLostPointerCapture={() => finishDrag(true)}
             onDragStart={(event) => event.preventDefault()}
-            className="relative mt-6 h-[230px] touch-pan-y select-none overflow-hidden sm:mt-8 sm:h-[300px]"
+            tabIndex={0}
+            className="relative mt-6 h-[230px] touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent sm:mt-8 sm:h-[300px]"
             style={{ cursor: dragging ? "grabbing" : "grab" }}
           >
             <div
@@ -258,6 +286,8 @@ export function HeroSection() {
                 <button
                   key={slide.id}
                   type="button"
+                  data-slide-index={index}
+                  draggable={false}
                   onClick={() => handleTileClick(index)}
                   aria-label={`Pilih ${slide.name}`}
                   aria-current={index === active ? "true" : undefined}

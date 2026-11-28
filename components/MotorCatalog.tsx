@@ -38,7 +38,11 @@ export function MotorCatalog() {
     return Object.values(MOTOR_DATA).map((brand) => ({
       brand,
       models: brand.models.filter((m) => {
-        if (q && !m.name.toLowerCase().includes(q)) return false;
+        // Cocokkan kata kunci ke merek, nama model, dan tipe motor.
+        // Tanpa ini, pencarian "Honda"/"Yamaha" tidak menemukan apa pun
+        // karena nama merek tidak pernah ikut dicocokkan.
+        const haystack = `${brand.name} ${brand.id} ${m.name} ${m.type}`.toLowerCase();
+        if (q && !haystack.includes(q)) return false;
         if (tipe !== "semua" && m.type !== tipe) return false;
         if (era === "modern" && !isModern(m.tahun)) return false;
         if (era === "klasik" && isModern(m.tahun)) return false;

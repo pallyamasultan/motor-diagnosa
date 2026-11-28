@@ -7,7 +7,9 @@
     "lib": "lib"
   },
   "scripts": {
+    "predev": "node scripts/generate-motor-photo-manifest.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/generate-motor-photo-manifest.mjs",
     "build": "next build",
     "start": "next start"
   },

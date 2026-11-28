@@ -1,4 +1,5 @@
 import type { BrandId, MotorModel, MotorType } from "@/knowledge/motor-data";
+import { MOTOR_PHOTO_KEYS } from "./motor-photo-manifest";
 
 /**
  * Pemetaan terpusat untuk aset gambar motor & logo dealer.
@@ -25,6 +26,17 @@ export function brandLogoPath(brandId: BrandId | string): string {
  */
 export function motorImagePath(brandId: BrandId | string, modelId: string): string {
   return `/motor/${brandId}/${modelId}.png`;
+}
+
+/**
+ * Apakah foto asli model ini benar-benar ada di public/motor?
+ * Dipakai agar komponen tidak memicu request 404 untuk foto yang belum tersedia.
+ */
+export function hasMotorPhoto(
+  brandId: BrandId | string,
+  modelId: string
+): boolean {
+  return MOTOR_PHOTO_KEYS.has(`${brandId}/${modelId}`);
 }
 
 /** Path siluet placeholder berdasarkan tipe motor. */
