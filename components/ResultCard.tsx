@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { getAffiliateLink, getAffiliateLabel } from "@/lib/affiliate-links";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Types
@@ -393,6 +394,35 @@ export function ResultCard({
                         )}
                       </div>
                     )}
+                  </div>
+
+                  {/* Tombol affiliate — tautan hanya dari lib/affiliate-links.ts */}
+                  <div className="mt-3">
+                    <a
+                      href={getAffiliateLink(part.nama)}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 border border-line-strong py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-ink transition-colors hover:border-accent hover:text-accent-deep"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                        <path d="M3 6h18" />
+                        <path d="M16 10a4 4 0 0 1-8 0" />
+                      </svg>
+                      {getAffiliateLabel(part.nama)}
+                    </a>
+                    <p className="mt-1.5 text-center text-[9px] text-faint">
+                      Link affiliate — harga buat kamu tetap sama.
+                    </p>
                   </div>
                 </div>
               );
