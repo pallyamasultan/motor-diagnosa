@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DiagnosaApp from "@/components/DiagnosaApp";
+import { HomePageShell } from "@/components/home/HomePageShell";
 
 export const metadata: Metadata = {
   title: "Diagnosa Motor",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function DiagnosaPage() {
-  return <DiagnosaApp />;
+  return (
+    <HomePageShell>
+      <DiagnosaApp />
+    </HomePageShell>
+  );
 }
