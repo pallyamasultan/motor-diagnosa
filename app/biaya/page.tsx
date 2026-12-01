@@ -1,142 +1,204 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteShell } from "@/components/SiteShell";
+import { HomePageShell } from "@/components/home/HomePageShell";
 
 export const metadata: Metadata = {
-  title: "Referensi Biaya Servis",
+  title: "Biaya Sparepart & Servis",
   description:
-    "Perkiraan biaya jasa bengkel motor di Indonesia: ganti busi, servis CVT, ganti kampas rem, tune up, dan lainnya.",
+    "Kisaran harga sparepart motor dan jasa bengkel: oli mesin, busi, aki, V-belt & roller, kampas rem, dan filter udara.",
 };
 
-type Baris = {
-  jenis: string;
-  min: string;
-  maks: string;
-  catatan: string;
+type BarisBiaya = {
+  sparepart: string;
+  harga: string;
+  jasa: string;
+  catatanJasa?: string;
 };
 
-const BIAYA_JASA: Baris[] = [
-  { jenis: "Ganti busi", min: "15.000", maks: "35.000", catatan: "Bengkel umum, belum termasuk part" },
-  { jenis: "Ganti aki", min: "20.000", maks: "50.000", catatan: "Bengkel umum, belum termasuk part" },
-  { jenis: "Servis CVT (buka, bersihkan, ganti roller / v-belt)", min: "50.000", maks: "120.000", catatan: "Hanya motor matic, belum termasuk part" },
-  { jenis: "Ganti kampas rem depan", min: "20.000", maks: "40.000", catatan: "Per sisi, belum termasuk part" },
-  { jenis: "Ganti kampas rem belakang", min: "20.000", maks: "40.000", catatan: "Per sisi, belum termasuk part" },
-  { jenis: "Bersihkan injektor & throttle body", min: "80.000", maks: "150.000", catatan: "Termasuk cairan cleaner khusus" },
-  { jenis: "Ganti oli mesin", min: "15.000", maks: "30.000", catatan: "Belum termasuk oli" },
-  { jenis: "Tune up ringan (busi, filter udara, setel klep)", min: "50.000", maks: "100.000", catatan: "Belum termasuk part pengganti" },
-  { jenis: "Ganti ban luar (per ban)", min: "20.000", maks: "50.000", catatan: "Menggunakan mesin / manual ban" },
-  { jenis: "Ganti ban dalam (per ban)", min: "15.000", maks: "30.000", catatan: "Per ban, belum termasuk ban dalam" },
+const BIAYA: BarisBiaya[] = [
+  {
+    sparepart: "Oli Mesin",
+    harga: "Rp 35.000 – Rp 67.000",
+    jasa: "Rp 15.000 – Rp 30.000",
+  },
+  {
+    sparepart: "Busi",
+    harga: "Rp 16.000 – Rp 205.000",
+    jasa: "Rp 15.000 – Rp 35.000",
+  },
+  {
+    sparepart: "Aki",
+    harga: "Rp 139.900 – Rp 360.000",
+    jasa: "Rp 20.000 – Rp 50.000",
+  },
+  {
+    sparepart: "V-Belt & Roller",
+    harga: "Rp 48.000 – Rp 170.000",
+    jasa: "Rp 50.000 – Rp 120.000",
+  },
+  {
+    sparepart: "Kampas Rem",
+    harga: "Rp 62.999 – Rp 130.000",
+    jasa: "Rp 20.000 – Rp 40.000",
+  },
+  {
+    sparepart: "Filter Udara",
+    harga: "Rp 120.780 – Rp 137.000",
+    jasa: "Rp 50.000 – Rp 100.000",
+    catatanJasa: "Paket tune up ringan",
+  },
 ];
+
+function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      className={className}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 export default function BiayaPage() {
   return (
-    <SiteShell>
-      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* Kepala */}
-        <header className="grid gap-8 border-b border-line py-12 lg:grid-cols-12 lg:py-16">
-          <div className="lg:col-span-7">
-            <div className="flex items-center gap-2.5">
-              <span className="accent-bar" />
-              <span className="kicker text-accent-deep">Referensi / Ongkos jasa</span>
-            </div>
-            <h1 className="display mt-5 text-4xl text-ink sm:text-5xl lg:text-6xl">
-              Biar tahu
-              <br />
-              <span className="serif-accent text-accent-deep">harga wajarnya.</span>
-            </h1>
-          </div>
-          <div className="flex flex-col justify-end lg:col-span-5">
-            <p className="max-w-md text-sm leading-relaxed text-muted">
-              Patokan ongkos jasa mekanik di bengkel umum Indonesia. Harga part
-              tidak termasuk — untuk itu, gunakan diagnosa yang mencari sumber
-              harga aktual.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <span className="chip">Bengkel umum</span>
-              <span className="chip">Belum termasuk part</span>
-              <span className="chip">Estimasi</span>
-            </div>
-          </div>
-        </header>
+    <HomePageShell>
+      {/* Kepala halaman */}
+      <section className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-12 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF6B00]">
+          Biaya / Sparepart &amp; Servis
+        </p>
+        <h1 className="mt-4 max-w-[760px] text-[clamp(2rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+          Biaya Sparepart &amp; Servis
+        </h1>
+        <p className="mt-4 max-w-[600px] text-[15px] leading-relaxed text-[#6B7280]">
+          Kisaran harga dari toko asli, bukan harga pasti.
+        </p>
+      </section>
 
-        {/* Tabel */}
-        <div className="overflow-x-auto border border-line">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <caption className="sr-only">
-              Estimasi ongkos jasa servis motor di bengkel umum Indonesia
-            </caption>
-            <thead>
-              <tr className="border-b border-line bg-surface">
-                <th scope="col" className="px-5 py-4 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                  Jenis pengerjaan
-                </th>
-                <th scope="col" className="px-5 py-4 text-right font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                  Jasa min
-                </th>
-                <th scope="col" className="px-5 py-4 text-right font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                  Jasa maks
-                </th>
-                <th scope="col" className="px-5 py-4 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                  Catatan
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {BIAYA_JASA.map((b, idx) => (
-                <tr
-                  key={b.jenis}
-                  className="group border-b border-line transition-colors last:border-b-0 hover:bg-surface"
-                >
-                  <td className="px-5 py-4">
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-[10px] text-faint">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="font-semibold text-ink">{b.jenis}</span>
-                    </div>
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-right font-mono text-xs text-muted">
-                    Rp {b.min}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-right font-mono text-xs font-bold text-accent-deep">
-                    Rp {b.maks}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-faint">{b.catatan}</td>
+      {/* Tabel biaya */}
+      <section
+        aria-label="Tabel kisaran biaya sparepart dan jasa"
+        className="mx-auto w-full max-w-[1200px] px-5 pb-16 sm:px-6 lg:px-8 lg:pb-20"
+      >
+        <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <caption className="sr-only">
+                Kisaran harga sparepart motor dan jasa bengkel di Indonesia
+              </caption>
+              <thead>
+                <tr className="border-b border-[#E5E7EB] bg-[#F3F4F6]">
+                  <th
+                    scope="col"
+                    className="px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]"
+                  >
+                    Sparepart
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]"
+                  >
+                    Kisaran Harga
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]"
+                  >
+                    Jasa Bengkel
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-5 py-4 text-right text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]"
+                  >
+                    Aksi
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {BIAYA.map((baris) => (
+                  <tr
+                    key={baris.sparepart}
+                    className="border-b border-[#E5E7EB] transition-colors last:border-b-0 hover:bg-[#FAFAFA]"
+                  >
+                    <th
+                      scope="row"
+                      className="whitespace-nowrap px-5 py-4 text-left text-sm font-semibold text-[#1A1A1A]"
+                    >
+                      {baris.sparepart}
+                    </th>
+                    <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-[#FF6B00]">
+                      {baris.harga}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-[#4B5563]">
+                      {baris.jasa}
+                      {baris.catatanJasa && (
+                        <span className="mt-0.5 block text-[11px] text-[#9CA3AF]">
+                          {baris.catatanJasa}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                      <Link
+                        href="/diagnosa"
+                        aria-label={`Cek harga part ${baris.sparepart}`}
+                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#FF6B00] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#E85F00]"
+                      >
+                        Cek Harga Part
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* Catatan */}
-        <div className="mt-8 grid gap-0 border border-line bg-surface md:grid-cols-12">
-          <div className="border-b border-line p-6 md:col-span-3 md:border-b-0 md:border-r">
-            <span className="kicker text-accent-deep">Catatan</span>
-            <p className="display mt-2 text-3xl text-ink">±20–40%</p>
-            <p className="mono-label mt-1">Selisih bengkel resmi</p>
-          </div>
-          <div className="p-6 text-sm leading-relaxed text-muted md:col-span-9">
-            Tarif bengkel resmi (AHASS, Yamaha Flagship, dan sejenisnya) atau
-            bengkel spesialis racing bisa lebih tinggi tergantung kota dan
-            fasilitas. Angka di atas adalah patokan, bukan ketetapan. Selalu
-            minta rincian sebelum pekerjaan dimulai.
-          </div>
-        </div>
+        <p className="mt-3 text-[11px] text-[#9CA3AF] lg:hidden">
+          Geser tabel ke samping untuk melihat semua kolom.
+        </p>
 
-        {/* CTA */}
-        <div className="my-12 flex flex-col items-start justify-between gap-5 border border-line p-6 sm:flex-row sm:items-center sm:p-8">
-          <div>
-            <p className="kicker text-accent-deep">Butuh angka untuk kasusmu?</p>
-            <p className="mt-2 max-w-lg text-lg font-bold text-ink">
-              Diagnosa mencari harga sparepart dari sumber yang bisa dibuka.
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
+            <h2 className="text-sm font-bold">Dari mana angkanya?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+              Kisaran harga part berasal dari hasil pencarian harga yang
+              tercatat saat pengujian internal GARAGE77. Kisaran jasa mengacu
+              pada tabel biaya jasa bengkel internal proyek dan belum termasuk
+              harga part.
             </p>
           </div>
-          <Link href="/diagnosa" className="btn btn-accent shrink-0">
-            Konsultasi biaya
-            <span aria-hidden="true">→</span>
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-5">
+            <h2 className="text-sm font-bold">Harga bisa berbeda</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+              Harga aktual berbeda tergantung kota, tipe motor, merek part, dan
+              jenis bengkel. Selalu minta rincian sebelum pekerjaan dimulai.
+              Untuk harga aktual dengan tautan sumber, gunakan Diagnosa.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col items-start gap-4 rounded-xl border border-[#E5E7EB] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold">Butuh angka untuk kasus motormu?</p>
+            <p className="mt-1 text-xs text-[#6B7280]">
+              Ceritakan keluhan, lalu lihat estimasi sparepart dan sumbernya.
+            </p>
+          </div>
+          <Link
+            href="/diagnosa"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00]"
+          >
+            Mulai Diagnosa
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-      </div>
-    </SiteShell>
+      </section>
+    </HomePageShell>
   );
 }

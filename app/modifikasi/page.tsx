@@ -1,202 +1,255 @@
-"use client";
-
-import { useMemo, useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteShell } from "@/components/SiteShell";
-import {
-  MODIFIKASI,
-  KATEGORI_MODIFIKASI,
-  kategoriNama,
-  type Kesulitan,
-} from "@/knowledge/modifikasi-data";
-import type { MotorType } from "@/knowledge/motor-data";
+import { HomePageShell } from "@/components/home/HomePageShell";
 
-const FILTER_TIPE: (MotorType | "semua")[] = [
-  "semua",
-  "Matic",
-  "Sport",
-  "Bebek",
-  "Classic",
-];
-
-const KESULITAN_COLOR: Record<Kesulitan, string> = {
-  Mudah: "border-good/40 bg-good/10 text-good",
-  Sedang: "border-warn/40 bg-warn/10 text-warn",
-  Ahli: "border-bad/40 bg-bad/10 text-bad",
+export const metadata: Metadata = {
+  title: "Modifikasi Motor",
+  description:
+    "Pilih jenis modifikasi tampilan motor: velg, body, lampu, spion, atau decal. Tanya rekomendasi dan kisaran biayanya lewat diagnosa GARAGE77.",
 };
 
-export default function ModifikasiPage() {
-  const [tipe, setTipe] = useState<MotorType | "semua">("semua");
-  const [kategori, setKategori] = useState<string>("semua");
+type PilihanModifikasi = {
+  id: string;
+  nama: string;
+  deskripsi: string;
+  ikon: "velg" | "body" | "lampu" | "spion" | "decal";
+};
 
-  const filtered = useMemo(() => {
-    return MODIFIKASI.filter((item) => {
-      if (tipe !== "semua" && !item.tipeCocok.includes(tipe)) return false;
-      if (kategori !== "semua" && item.kategori !== kategori) return false;
-      return true;
-    });
-  }, [tipe, kategori]);
+const PILIHAN: PilihanModifikasi[] = [
+  {
+    id: "velg",
+    nama: "Velg",
+    deskripsi:
+      "Ganti model atau warna velg supaya tampilan motor lebih sporty dan proporsional.",
+    ikon: "velg",
+  },
+  {
+    id: "body",
+    nama: "Body",
+    deskripsi:
+      "Ubah panel bodi atau fairing untuk tampilan yang lebih segar tanpa mengorbankan kenyamanan.",
+    ikon: "body",
+  },
+  {
+    id: "lampu",
+    nama: "Lampu",
+    deskripsi:
+      "Upgrade lampu utama atau sein agar pencahayaan lebih terang dan tampilan lebih modern.",
+    ikon: "lampu",
+  },
+  {
+    id: "spion",
+    nama: "Spion",
+    deskripsi:
+      "Pilih spion yang enak dipakai dan tetap memberi pandangan luas ke belakang.",
+    ikon: "spion",
+  },
+  {
+    id: "decal",
+    nama: "Decal / Stiker",
+    deskripsi:
+      "Tambahkan decal atau stiker untuk tampilan yang lebih personal dan tidak pasaran.",
+    ikon: "decal",
+  },
+];
 
+function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <SiteShell>
-      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* Kepala */}
-        <header className="grid gap-8 border-b border-line py-12 lg:grid-cols-12 lg:py-16">
-          <div className="lg:col-span-7">
-            <div className="flex items-center gap-2.5">
-              <span className="accent-bar" />
-              <span className="kicker text-accent-deep">Modifikasi / Tampilan</span>
-            </div>
-            <h1 className="display mt-5 text-4xl text-ink sm:text-5xl lg:text-6xl">
-              Ubah tampilan.
-              <br />
-              <span className="serif-accent text-accent-deep">Jangan ubah nyawa.</span>
-            </h1>
-          </div>
-          <div className="flex flex-col justify-end lg:col-span-5">
-            <p className="max-w-md text-sm leading-relaxed text-muted">
-              Ide modifikasi visual yang umum dikerjakan, lengkap dengan
-              perkiraan biaya dan tingkat kesulitan. Fokus pada tampilan;
-              ubahan mesin berat ada di fase berikutnya.
-            </p>
-            <p className="mono-label mt-5">
-              {String(MODIFIKASI.length).padStart(2, "0")} ide tercatat
-            </p>
-          </div>
-        </header>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      className={className}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  );
+}
 
-        {/* Filter */}
-        <div className="border-b border-line py-6">
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-2">
-              <p className="mono-label mb-2">Tipe motor</p>
-              <div className="flex flex-wrap gap-1.5">
-                {FILTER_TIPE.map((t) => {
-                  const active = tipe === t;
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setTipe(t)}
-                      aria-pressed={active}
-                      className={`border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors ${
-                        active
-                          ? "border-ink bg-ink text-paper"
-                          : "border-line text-muted hover:border-line-strong hover:text-ink"
-                      }`}
-                    >
-                      {t === "semua" ? "Semua" : t}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+function ModifikasiIcon({ name }: { name: PilihanModifikasi["ikon"] }) {
+  const className = "h-5 w-5";
+  switch (name) {
+    case "velg":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+          <path
+            strokeLinecap="round"
+            d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"
+          />
+        </svg>
+      );
+    case "body":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 15l2-5 4-2h6l4 2 2 5"
+          />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 15h16v3H4zM7 9h10" />
+          <circle cx="7" cy="18" r="2" />
+          <circle cx="17" cy="18" r="2" />
+        </svg>
+      );
+    case "lampu":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.45.6 1.2.6 2.2h6c0-1 0-1.75.6-2.2A6 6 0 0 0 12 3Z"
+          />
+        </svg>
+      );
+    case "spion":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M14 5h4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+          />
+          <path strokeLinecap="round" d="M12 8H6a2 2 0 0 0-2 2v7M4 21l2-4" />
+        </svg>
+      );
+    case "decal":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          className={className}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M20 12.5V19a1 1 0 0 1-1 1h-6.5L4 11.5V5a1 1 0 0 1 1-1h6.5L20 12.5Z"
+          />
+          <circle cx="8.5" cy="8.5" r="1.4" />
+          <path strokeLinecap="round" d="M14 13l-2.5 2.5L9 13" />
+        </svg>
+      );
+  }
+}
 
-            <div className="lg:col-span-9">
-              <p className="mono-label mb-2">Kategori</p>
-              <div className="flex flex-wrap gap-1.5">
-                {[{ id: "semua", nama: "Semua kategori" }, ...KATEGORI_MODIFIKASI].map((k) => {
-                  const active = kategori === k.id;
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      onClick={() => setKategori(k.id)}
-                      aria-pressed={active}
-                      className={`border px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${
-                        active
-                          ? "border-accent bg-accent-soft text-accent-deep"
-                          : "border-line text-muted hover:border-line-strong hover:text-ink"
-                      }`}
-                    >
-                      {k.nama}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
+export default function ModifikasiPage() {
+  return (
+    <HomePageShell>
+      {/* Kepala halaman */}
+      <section className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-12 sm:px-6 lg:px-8 lg:pb-12 lg:pt-16">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF6B00]">
+          Modifikasi / Tampilan
+        </p>
+        <h1 className="mt-4 max-w-[720px] text-[clamp(2rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+          Modifikasi Motor
+        </h1>
+        <p className="mt-4 max-w-[600px] text-[15px] leading-relaxed text-[#6B7280]">
+          Mau ganti tampilan motor? Tanya dulu, jangan asal ganti.
+        </p>
+      </section>
 
-        {/* Hasil */}
-        {filtered.length === 0 ? (
-          <div className="my-12 border border-line bg-surface p-12 text-center">
-            <p className="display text-4xl text-line-strong">00</p>
-            <p className="mt-3 font-bold text-ink">Belum ada ide untuk kombinasi ini</p>
-            <p className="mt-1 text-sm text-muted">Coba reset filter di atas.</p>
-          </div>
-        ) : (
-          <div className="my-10 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item, i) => {
-              const tanya =
-                `Mau pasang ${item.nama.toLowerCase()} untuk motor saya. ` +
-                `Apa rekomendasi, perkiraan biaya, dan hal yang perlu diperhatikan?`;
+      {/* Kartu pilihan */}
+      <section
+        aria-label="Pilihan modifikasi"
+        className="mx-auto w-full max-w-[1200px] px-5 pb-16 sm:px-6 lg:px-8 lg:pb-20"
+      >
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {PILIHAN.map((item, index) => {
+            const tanya =
+              `Saya mau modifikasi ${item.nama.toLowerCase()} motor saya. ` +
+              "Beri rekomendasi pilihan, kisaran biaya, dan hal yang perlu diperhatikan.";
 
-              return (
-                <article
-                  key={item.id}
-                  className="group flex flex-col border-b border-r border-line p-5 transition-colors hover:bg-surface sm:p-6"
+            return (
+              <article
+                key={item.id}
+                className="flex flex-col rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-[#FF6B00]"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFF0E5] text-[#FF6B00]">
+                    <ModifikasiIcon name={item.ikon} />
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                    0{index + 1}
+                  </span>
+                </div>
+
+                <h2 className="mt-5 text-lg font-bold tracking-[-0.01em]">
+                  {item.nama}
+                </h2>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-[#6B7280]">
+                  {item.deskripsi}
+                </p>
+
+                <Link
+                  href={`/diagnosa?q=${encodeURIComponent(tanya)}`}
+                  className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00]"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-mono text-[10px] text-faint">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span
-                      className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${KESULITAN_COLOR[item.kesulitan]}`}
-                    >
-                      {item.kesulitan}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 flex items-center gap-2">
-                    <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-accent" />
-                    <span className="mono-label">{kategoriNama(item.kategori)}</span>
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent-deep">
-                    {item.nama}
-                  </h2>
-                  <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">
-                    {item.deskripsi}
-                  </p>
-
-                  <div className="mt-5 border-t border-line pt-4">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="mono-label">Estimasi</span>
-                      <span className="font-mono text-xs font-bold text-accent-deep">
-                        {item.estimasiBiaya}
-                      </span>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {item.tipeCocok.map((t) => (
-                        <span key={t} className="border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-faint">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    <Link
-                      href={`/diagnosa?q=${encodeURIComponent(tanya)}`}
-                      className="btn btn-outline btn-sm mt-4 w-full"
-                    >
-                      Tanya soal ini
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Catatan */}
-        <div className="mb-12 border-l-2 border-accent bg-surface px-5 py-4 text-xs leading-relaxed text-muted">
-          <strong className="font-semibold text-ink">Catatan:</strong> estimasi
-          biaya di halaman ini adalah kisaran pasar umum, bukan harga real-time.
-          Untuk harga aktual beserta tautan sumbernya, gunakan diagnosa.
+                  Tanya Modifikasi Ini
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </article>
+            );
+          })}
         </div>
-      </div>
-    </SiteShell>
+
+        <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-5">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+            />
+            <path strokeLinecap="round" d="M12 9v4M12 17h.01" />
+          </svg>
+          <p className="text-xs leading-relaxed text-[#4B5563]">
+            <strong className="font-semibold text-[#1A1A1A]">Catatan:</strong>{" "}
+            modifikasi tampilan tetap harus memperhatikan keselamatan. Pemasangan
+            lampu menyangkut kelistrikan, sedangkan sistem rem dan roda wajib
+            dikerjakan mekanik bengkel fisik.
+          </p>
+        </div>
+      </section>
+    </HomePageShell>
   );
 }
