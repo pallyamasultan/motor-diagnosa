@@ -4,5 +4,8 @@
 
 /** Kunci "<brandId>/<modelId>" untuk foto motor yang benar-benar tersedia. */
 export const MOTOR_PHOTO_KEYS = new Set<string>([
-
+  "honda/beat",
+  "honda/pcx-160",
+  "honda/vario-160",
+  "yamaha/nmax-155",
 ]);

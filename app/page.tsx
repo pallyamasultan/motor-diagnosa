@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomePageShell } from "@/components/home/HomePageShell";
 import { DealerHero } from "@/components/home/DealerHero";
+import { PopularModels } from "@/components/home/PopularModels";
 import { QuickTriage } from "@/components/home/QuickTriage";
 import {
   CatalogCta,
@@ -21,6 +22,7 @@ export default function Beranda() {
       <DealerHero />
       <HomeTicker />
       <QuickTriage />
+      <PopularModels />
       <ComplaintSection />
       <StepsSection />
       <CatalogCta />
