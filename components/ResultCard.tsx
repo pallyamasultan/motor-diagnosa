@@ -13,8 +13,14 @@ interface BiayaJasa {
 }
 
 interface SparePart {
+  /** Nama komponen yang sama untuk beberapa pilihan (opsional untuk data lama). */
+  komponen?: string;
   nama: string;
   tingkat: "standar" | "aftermarket" | "racing";
+  /** Part ini untuk apa dan menggantikan apa (opsional untuk data lama). */
+  fungsi?: string;
+  /** Bedanya dengan pilihan lain: tarikan, grip, respons (opsional untuk data lama). */
+  performa?: string;
   catatan_keawetan: string;
   catatan_kecocokan: string;
   harga: {

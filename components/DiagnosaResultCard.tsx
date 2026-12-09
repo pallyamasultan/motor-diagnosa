@@ -15,8 +15,50 @@ const formatIDR = (amount: number) =>
 const formatRange = (min: number | null, max: number | null): string => {
   if (min && max && min !== max) return `${formatIDR(min)} – ${formatIDR(max)}`;
   if (min || max) return formatIDR((min || max)!);
-  return "–";
+  return "Belum tersedia";
 };
+
+type Part = ResultData["sparepart"][number];
+
+interface PartGroup {
+  key: string;
+  komponen: string;
+  options: Part[];
+}
+
+/** Nilai harga untuk pengurutan; pilihan tanpa harga ditaruh paling akhir. */
+function priceValue(part: Part): number {
+  return part.harga?.min ?? part.harga?.max ?? Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Kelompokkan pilihan per komponen (mis. semua V-Belt jadi satu kelompok),
+ * lalu urutkan tiap kelompok dari termurah ke termahal.
+ */
+function groupParts(parts: Part[]): PartGroup[] {
+  const groups: PartGroup[] = [];
+  const indexByKey = new Map<string, number>();
+
+  for (const part of parts) {
+    const key = (part.komponen?.trim() || part.nama).toLowerCase();
+    const existing = indexByKey.get(key);
+    if (existing !== undefined) {
+      groups[existing].options.push(part);
+    } else {
+      indexByKey.set(key, groups.length);
+      groups.push({
+        key,
+        komponen: part.komponen?.trim() || part.nama,
+        options: [part],
+      });
+    }
+  }
+
+  for (const group of groups) {
+    group.options.sort((a, b) => priceValue(a) - priceValue(b));
+  }
+  return groups;
+}
 
 /** Buat teks WhatsApp yang sama dengan kartu hasil yang sudah ada. */
 function buildWAText(data: ResultData, motor?: string): string {
@@ -31,19 +73,23 @@ function buildWAText(data: ResultData, motor?: string): string {
           .join("\n")}\n\n`
       : "";
   const keputusan = `*Saran:* ${data.keputusan.label}\n${data.keputusan.alasan}\n\n`;
-  const sparepart =
-    data.sparepart.length > 0
-      ? `*Estimasi sparepart:*\n${data.sparepart
-          .slice(0, 3)
-          .map((p) => {
-            const harga =
-              p.harga && (p.harga.min || p.harga.max)
-                ? ` ~ ${formatRange(p.harga.min, p.harga.max)}`
-                : "";
-            return `• ${p.nama} (${p.tingkat})${harga}`;
-          })
-          .join("\n")}\n\n`
-      : "";
+  const groups = groupParts(data.sparepart);
+  const sparepart = groups.length
+    ? `*Pilihan sparepart (termurah → termahal):*\n${groups
+        .map((group) => {
+          const options = group.options
+            .map((p) => {
+              const harga =
+                p.harga && (p.harga.min != null || p.harga.max != null)
+                  ? ` ~ ${formatRange(p.harga.min, p.harga.max)}`
+                  : " ~ Belum tersedia";
+              return `  - ${p.nama} (${p.tingkat})${harga}`;
+            })
+            .join("\n");
+          return `• ${group.komponen}:\n${options}`;
+        })
+        .join("\n")}\n\n`
+    : "";
   const footer = `_Dikirim dari Motor Diagnosa — hasil adalah estimasi awal AI._`;
   return `${header}${ringkasan}${penyebab}${keputusan}${sparepart}${footer}`;
 }
@@ -156,26 +202,26 @@ export function DiagnosaResultCard({
   const kp = keputusanMeta[data.keputusan.label];
   const area = detectArea(data);
 
-  // Aturan proyek: tampilkan dari harga tertinggi ke termurah.
-  const parts = [...data.sparepart].sort((a, b) => {
-    const pa = a.harga?.max ?? a.harga?.min ?? -1;
-    const pb = b.harga?.max ?? b.harga?.min ?? -1;
-    return pb - pa;
-  });
+  // Kelompokkan pilihan per komponen, lalu urutkan tiap pilihan dari termurah ke termahal.
+  const partGroups = groupParts(data.sparepart);
 
+  // Total budget memakai pilihan termurah vs termahal dari tiap komponen,
+  // supaya pilihan alternatif tidak dijumlahkan dua kali.
   let totalMin = 0;
   let totalMax = 0;
   let hasPrice = false;
-  for (const part of parts) {
-    if (part.harga?.min != null) {
-      hasPrice = true;
-      totalMin += part.harga.min;
-      totalMax += part.harga.max ?? part.harga.min;
-    } else if (part.harga?.max != null) {
-      hasPrice = true;
-      totalMin += part.harga.max;
-      totalMax += part.harga.max;
-    }
+  for (const group of partGroups) {
+    const priced = group.options.filter(
+      (part) => part.harga && (part.harga.min != null || part.harga.max != null)
+    );
+    if (priced.length === 0) continue;
+    hasPrice = true;
+    totalMin += Math.min(
+      ...priced.map((part) => part.harga!.min ?? part.harga!.max!)
+    );
+    totalMax += Math.max(
+      ...priced.map((part) => part.harga!.max ?? part.harga!.min!)
+    );
   }
 
   const handleShare = () => {
@@ -312,102 +358,167 @@ export function DiagnosaResultCard({
             Rekomendasi Tindakan &amp; Sparepart
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
-            Estimasi harga acuan part asli &amp; standar bengkel resmi.
+            Tiap komponen punya 2–3 pilihan, diurutkan dari termurah ke termahal.
+            Harga mengikuti pencarian toko aktual.
           </p>
 
-          {parts.length > 0 ? (
-            <div className="mt-4 space-y-3">
-              {parts.map((part, index) => {
-                const hasPartPrice =
-                  part.harga && (part.harga.min !== null || part.harga.max !== null);
-                const hasJasa =
-                  part.biaya_jasa &&
-                  (part.biaya_jasa.min !== null || part.biaya_jasa.max !== null);
+          {data.mode === "modifikasi" && (
+            <div className="mt-4 flex items-start gap-3 rounded-lg border-l-2 border-[#DC2626] bg-[#FEF3F2] p-4">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FEE4E2] text-xs font-bold text-[#B42318]">
+                !
+              </span>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#B42318]">
+                  Perhatian Modifikasi
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                  Part racing bisa menghilangkan garansi pabrik dan wajib pasang
+                  di bengkel.
+                </p>
+              </div>
+            </div>
+          )}
 
-                return (
-                  <div
-                    key={`${part.nama}-${index}`}
-                    className="rounded-lg border border-[#E5E7EB] bg-white p-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#6B7280]">
-                        <WrenchIcon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-bold leading-snug text-[#1A1A1A]">
-                              {part.nama}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
-                              {tierLabel[part.tingkat] ?? part.tingkat}
-                            </p>
-                          </div>
-                          <a
-                            href={getAffiliateLink(part.nama)}
-                            target="_blank"
-                            rel="sponsored noopener noreferrer"
-                            aria-label={`Beli ${part.nama}`}
-                            className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-[#FF6B00] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#E85F00]"
-                          >
-                            Beli
-                          </a>
-                        </div>
-
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
-                          {part.catatan_kecocokan}
-                        </p>
-                        <p className="mt-0.5 text-[11px] italic text-[#9CA3AF]">
-                          {part.catatan_keawetan}
-                        </p>
-
-                        <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
-                          <div>
-                            <p className="text-[10px] uppercase tracking-[0.1em] text-[#9CA3AF]">
-                              Harga part
-                            </p>
-                            {hasPartPrice ? (
-                              <p className="text-sm font-extrabold text-[#FF6B00]">
-                                {formatRange(part.harga!.min, part.harga!.max)}
-                              </p>
-                            ) : (
-                              <p className="text-xs italic text-[#9CA3AF]">Belum ditemukan</p>
-                            )}
-                          </div>
-                          {part.biaya_jasa !== null && (
-                            <div className="text-right">
-                              <p className="text-[10px] uppercase tracking-[0.1em] text-[#9CA3AF]">
-                                Ongkos pasang
-                              </p>
-                              <p className="text-xs font-semibold text-[#4B5563]">
-                                {hasJasa
-                                  ? formatRange(part.biaya_jasa!.min, part.biaya_jasa!.max)
-                                  : "tidak tersedia"}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {hasPartPrice && part.harga!.sumber_url && (
-                          <a
-                            href={part.harga!.sumber_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 inline-block text-[10px] text-[#9CA3AF] underline underline-offset-2 hover:text-[#FF6B00]"
-                          >
-                            Sumber · {part.harga!.tanggal}
-                          </a>
-                        )}
-                        {hasPartPrice && !part.harga!.sumber_url && (
-                          <p className="mt-1 text-[10px] text-[#9CA3AF]">
-                            Diperoleh: {part.harga!.tanggal}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+          {partGroups.length > 0 ? (
+            <div className="mt-4 space-y-5">
+              {partGroups.map((group) => (
+                <div key={group.key}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-extrabold text-[#1A1A1A]">
+                      {group.komponen}
+                    </h4>
+                    <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#9CA3AF]">
+                      {group.options.length} pilihan · termurah → termahal
+                    </span>
                   </div>
-                );
-              })}
+
+                  <div className="mt-2 space-y-3">
+                    {group.options.map((part, index) => {
+                      const hasPartPrice =
+                        part.harga &&
+                        (part.harga.min !== null || part.harga.max !== null);
+                      const hasJasa =
+                        part.biaya_jasa &&
+                        (part.biaya_jasa.min !== null ||
+                          part.biaya_jasa.max !== null);
+
+                      return (
+                        <div
+                          key={`${part.nama}-${index}`}
+                          className="rounded-lg border border-[#E5E7EB] bg-white p-4"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#6B7280]">
+                              <WrenchIcon className="h-4 w-4" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                  <p className="text-sm font-bold leading-snug text-[#1A1A1A]">
+                                    {part.nama}
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
+                                    Pilihan {index + 1} ·{" "}
+                                    {tierLabel[part.tingkat] ?? part.tingkat}
+                                  </p>
+                                </div>
+                                <a
+                                  href={getAffiliateLink(part.nama)}
+                                  target="_blank"
+                                  rel="sponsored noopener noreferrer"
+                                  aria-label={`Beli ${part.nama}`}
+                                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-[#FF6B00] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#E85F00]"
+                                >
+                                  Beli
+                                </a>
+                              </div>
+
+                              <div className="mt-2 grid gap-x-4 gap-y-1 border-t border-[#F3F4F6] pt-2 sm:grid-cols-2">
+                                {part.fungsi && (
+                                  <p className="text-[11px] leading-relaxed text-[#4B5563]">
+                                    <span className="font-semibold text-[#1A1A1A]">
+                                      Fungsi:
+                                    </span>{" "}
+                                    {part.fungsi}
+                                  </p>
+                                )}
+                                {part.performa && (
+                                  <p className="text-[11px] leading-relaxed text-[#4B5563]">
+                                    <span className="font-semibold text-[#1A1A1A]">
+                                      Performa:
+                                    </span>{" "}
+                                    {part.performa}
+                                  </p>
+                                )}
+                                <p className="text-[11px] leading-relaxed text-[#4B5563]">
+                                  <span className="font-semibold text-[#1A1A1A]">
+                                    Awet:
+                                  </span>{" "}
+                                  {part.catatan_keawetan}
+                                </p>
+                                <p className="text-[11px] leading-relaxed text-[#4B5563]">
+                                  <span className="font-semibold text-[#1A1A1A]">
+                                    Cocok buat:
+                                  </span>{" "}
+                                  {part.catatan_kecocokan}
+                                </p>
+                              </div>
+
+                              <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
+                                <div>
+                                  <p className="text-[10px] uppercase tracking-[0.1em] text-[#9CA3AF]">
+                                    Harga part
+                                  </p>
+                                  {hasPartPrice ? (
+                                    <p className="text-sm font-extrabold text-[#FF6B00]">
+                                      {formatRange(part.harga!.min, part.harga!.max)}
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs italic text-[#9CA3AF]">
+                                      Belum tersedia
+                                    </p>
+                                  )}
+                                </div>
+                                {part.biaya_jasa !== null && (
+                                  <div className="text-right">
+                                    <p className="text-[10px] uppercase tracking-[0.1em] text-[#9CA3AF]">
+                                      Ongkos pasang
+                                    </p>
+                                    <p className="text-xs font-semibold text-[#4B5563]">
+                                      {hasJasa
+                                        ? formatRange(
+                                            part.biaya_jasa!.min,
+                                            part.biaya_jasa!.max
+                                          )
+                                        : "tidak tersedia"}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {hasPartPrice && part.harga!.sumber_url && (
+                                <a
+                                  href={part.harga!.sumber_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="mt-1 inline-block text-[10px] text-[#9CA3AF] underline underline-offset-2 hover:text-[#FF6B00]"
+                                >
+                                  Sumber · {part.harga!.tanggal}
+                                </a>
+                              )}
+                              {hasPartPrice && !part.harga!.sumber_url && (
+                                <p className="mt-1 text-[10px] text-[#9CA3AF]">
+                                  Diperoleh: {part.harga!.tanggal}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="mt-4 rounded-lg border border-dashed border-[#E5E7EB] bg-[#F9FAFB] p-6 text-center">
@@ -427,7 +538,12 @@ export function DiagnosaResultCard({
                 Perkiraan Total Budget Servis + Part
               </p>
               <p className="mt-1 text-lg font-extrabold tracking-[-0.02em] text-[#FF6B00]">
-                {hasPrice ? formatRange(totalMin, totalMax) : "Belum ditemukan"}
+                {hasPrice ? formatRange(totalMin, totalMax) : "Belum tersedia"}
+              </p>
+              <p className="mt-0.5 text-[10px] text-[#6B7280]">
+                {hasPrice
+                  ? "Pilihan termurah s.d. termahal per komponen."
+                  : "Harga belum ditemukan dari pencarian toko."}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-[11px] font-semibold text-[#0F766E]">

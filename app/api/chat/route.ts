@@ -90,8 +90,14 @@ const hasilSchema = z.object({
   wajib_ke_bengkel: z.boolean(),
   sparepart: z.array(
     z.object({
+      // komponen: nama komponen yang sama untuk setiap pilihan (mis. "V-Belt CVT")
+      komponen: z.string(),
       nama: z.string(),
       tingkat: z.enum(["standar", "aftermarket", "racing"]),
+      // fungsi: part ini untuk apa dan menggantikan apa
+      fungsi: z.string(),
+      // performa: bedanya dengan pilihan lain (tarikan, grip, respons)
+      performa: z.string(),
       catatan_keawetan: z.string(),
       catatan_kecocokan: z.string(),
       // nama_jasa: kata kunci untuk lookup tabel biaya jasa; null jika tidak ada
@@ -209,10 +215,16 @@ export async function POST(req: Request) {
     const biayaJasaTable = parseBiayaJasa(biayaJasaMd);
 
     // Instruksi tambahan berdasarkan askCount
-    const forceResultNote =
+    const clarificationNote =
       askCount >= 2
         ? "\n\nPENTING: Kamu sudah bertanya 2 kali. Giliran ini WAJIB memberikan jenis \"hasil\", bukan \"tanya\"."
-        : "";
+        : askCount === 0
+        ? "\n\n## Status Klarifikasi\nKamu sudah bertanya 0 kali. Ini giliran pertama. " +
+          "WAJIB pakai jenis \"tanya\" dulu dan ajukan satu pertanyaan klarifikasi yang paling penting " +
+          "(standar/racing, part yang sudah diganti, atau preferensi standar/racing). " +
+          "Jangan langsung memberi jenis \"hasil\" kecuali pengguna sudah menyebutkan ketiga hal itu sekaligus."
+        : "\n\n## Status Klarifikasi\nKamu sudah bertanya 1 kali. Kamu masih boleh mengajukan 1 pertanyaan klarifikasi lagi, " +
+          "atau langsung memberi jenis \"hasil\" jika informasi sudah cukup. Jangan mengulang pertanyaan yang sudah dijawab.";
 
     const systemFull = `${systemPrompt}
 
@@ -221,7 +233,7 @@ Motor: ${motor}
 
 ## Tabel Biaya Jasa Bengkel (sumber resmi, wajib diikuti)
 ${biayaJasaMd}
-${forceResultNote}`;
+${clarificationNote}`;
 
     // Susun pesan history untuk model
     // Vercel AI SDK: messages array dengan role user/assistant
@@ -290,8 +302,11 @@ ${forceResultNote}`;
         : null;
 
       return {
+        komponen: p.komponen,
         nama: p.nama,
         tingkat: p.tingkat,
+        fungsi: p.fungsi,
+        performa: p.performa,
         catatan_keawetan: p.catatan_keawetan,
         catatan_kecocokan: p.catatan_kecocokan,
         harga,
@@ -299,18 +314,21 @@ ${forceResultNote}`;
       };
     });
 
-    // Urutkan: kelompok per tingkat (standar → aftermarket → racing),
-    // dalam tiap kelompok: harga tertinggi ke terendah, null di akhir
-    const tiers = ["standar", "aftermarket", "racing"] as const;
+    // Urutkan pilihan tiap komponen dari TERMURAH ke TERMAHAL.
+    // Komponen diurutkan berdasarkan kemunculan pertamanya agar hasil stabil.
+    const groupOrder: string[] = [];
+    for (const p of sparepartWithExtras) {
+      const key = (p.komponen || p.nama).toLowerCase();
+      if (!groupOrder.includes(key)) groupOrder.push(key);
+    }
+    const priceValue = (p: (typeof sparepartWithExtras)[number]) =>
+      p.harga?.min ?? p.harga?.max ?? Number.POSITIVE_INFINITY;
     const finalSpareparts: typeof sparepartWithExtras = [];
-    tiers.forEach((tier) => {
-      const filtered = sparepartWithExtras.filter((p) => p.tingkat === tier);
-      filtered.sort((a, b) => {
-        const pa = a.harga?.max ?? a.harga?.min ?? -1;
-        const pb = b.harga?.max ?? b.harga?.min ?? -1;
-        return pb - pa;
-      });
-      finalSpareparts.push(...filtered);
+    groupOrder.forEach((key) => {
+      const group = sparepartWithExtras
+        .filter((p) => (p.komponen || p.nama).toLowerCase() === key)
+        .sort((a, b) => priceValue(a) - priceValue(b));
+      finalSpareparts.push(...group);
     });
 
     // Simpan riwayat diagnosa ke Supabase (silent fail jika belum ada tabel/gagal)
