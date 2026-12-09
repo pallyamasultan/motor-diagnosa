@@ -5,7 +5,7 @@ import { HomePageShell } from "@/components/home/HomePageShell";
 export const metadata: Metadata = {
   title: "Tentang GARAGE77",
   description:
-    "GARAGE77 adalah platform tanya masalah motor untuk pengendara Indonesia. Kenali cara kerja, bengkel rekanan, dan batasan diagnosa AI.",
+    "GARAGE77 adalah platform tanya masalah motor untuk pengendara Indonesia. Kenali cara kerja, batasan diagnosa AI, dan langkah aman setelah diagnosa.",
 };
 
 const LANGKAH = [
@@ -32,17 +32,6 @@ const LANGKAH = [
     chip: "Cegah “getok harga” di kasir",
     icon: "receipt" as const,
     gelap: false,
-  },
-];
-
-const BENGKEL = [
-  {
-    kota: "Jakarta",
-    alamat: "Jl. Otista Raya & Palmerah",
-  },
-  {
-    kota: "Bandung",
-    alamat: "Jl. Pungkur & Cicaheum",
   },
 ];
 
@@ -198,81 +187,9 @@ export default function TentangPage() {
         </div>
       </section>
 
-      {/* Bengkel rekanan */}
-      <section
-        aria-labelledby="bengkel-title"
-        className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-6 lg:px-8 lg:py-20"
-      >
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF6B00]">
-              Bengkel Rekanan
-            </p>
-            <h2
-              id="bengkel-title"
-              className="mt-3 text-[clamp(1.75rem,3vw,2.4rem)] font-extrabold tracking-[-0.03em]"
-            >
-              Bengkel Rekanan &amp; Operasional
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#6B7280]">
-              Butuh pemeriksaan langsung? Kunjungi bengkel rekanan GARAGE77 di
-              kota berikut.
-            </p>
-          </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-md bg-[#F3F4F6] px-3 py-2 text-xs font-medium text-[#4B5563]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              className="h-4 w-4 text-[#FF6B00]"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
-            </svg>
-            Jam Operasional: 08.00 - 17.00 WIB
-          </span>
-        </div>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {BENGKEL.map((bengkel) => (
-            <div
-              key={bengkel.kota}
-              className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0E5] text-[#FF6B00]">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
-                    />
-                    <circle cx="12" cy="10" r="2.5" />
-                  </svg>
-                </span>
-                <h3 className="text-lg font-bold">{bengkel.kota}</h3>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-[#6B7280]">
-                {bengkel.alamat}
-              </p>
-              <p className="mt-2 text-xs text-[#9CA3AF]">
-                Buka setiap hari, 08.00 - 17.00 WIB.
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Batasan & CTA */}
-        <div className="mt-10 grid gap-5 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      {/* Batasan & CTA */}
+      <section className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-5 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#FF6B00] text-white">
               <svg

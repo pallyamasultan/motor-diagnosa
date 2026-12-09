@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HomePageShell } from "@/components/home/HomePageShell";
 import { DiagnosaResultCard } from "@/components/DiagnosaResultCard";
+import { NextStepsBox } from "@/components/NextStepsBox";
+import { getDealerSearch } from "@/lib/dealer-links";
 import type { ResultData } from "@/components/ResultCard";
 import { MOTOR_DATA } from "@/knowledge/motor-data";
 import {
@@ -1036,10 +1038,15 @@ export default function RiwayatPage() {
 
                         {/* Rincian */}
                         {isExpanded && (
-                          <div className="border-t border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-6">
+                          <div className="space-y-4 border-t border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-6">
+                            <NextStepsBox
+                              motor={item.motor}
+                              onDownload={() => handlePrint(item)}
+                            />
                             <DiagnosaResultCard
                               data={item.hasil}
                               motor={item.motor}
+                              showNextSteps={false}
                             />
                           </div>
                         )}
@@ -1073,13 +1080,15 @@ export default function RiwayatPage() {
                 </div>
               </div>
 
-              <Link
-                href="/tentang#bengkel-title"
+              <a
+                href={getDealerSearch(riwayat[0]?.motor ?? "").url}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-5 text-xs font-semibold text-[#1A1A1A] transition-colors hover:border-[#FF6B00] hover:text-[#FF6B00]"
               >
                 <IconStore className="h-4 w-4 text-[#6B7280]" />
-                Cari Bengkel Rekanan GARAGE77
-              </Link>
+                Cari Bengkel Resmi Terdekat
+              </a>
             </div>
           </div>
         </section>

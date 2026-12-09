@@ -19,43 +19,27 @@ export function HomeFooter() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold">Bengkel Rekanan &amp; Operasional</h3>
+            <h3 className="text-sm font-bold">Layanan</h3>
             <ul className="mt-4 space-y-3 text-sm text-[#6B7280]">
-              <li className="flex items-start gap-2">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
-                  />
-                  <circle cx="12" cy="10" r="2.5" />
-                </svg>
-                Jakarta: Jl. Otista Raya &amp; Palmerah
+              <li>
+                <Link href="/diagnosa" className="transition-colors hover:text-[#FF6B00]">
+                  Diagnosa Motor
+                </Link>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Bandung: Jl. Pungkur &amp; Cicaheum
+              <li>
+                <Link href="/motor" className="transition-colors hover:text-[#FF6B00]">
+                  Katalog Motor
+                </Link>
               </li>
-              <li className="flex items-start gap-2">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
-                </svg>
-                Jam Operasional: 08.00 - 17.00 WIB
+              <li>
+                <Link href="/panduan" className="transition-colors hover:text-[#FF6B00]">
+                  Panduan Perawatan
+                </Link>
+              </li>
+              <li>
+                <Link href="/biaya" className="transition-colors hover:text-[#FF6B00]">
+                  Estimasi Biaya
+                </Link>
               </li>
             </ul>
           </div>
@@ -63,7 +47,7 @@ export function HomeFooter() {
           <div>
             <h3 className="text-sm font-bold">Bantuan Mekanik</h3>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#6B7280]">
-              Butuh respon cepat langsung dari mekanik bengkel rekanan?
+              Butuh respon cepat dari mekanik langganan atau teman mekanikmu?
             </p>
             <a
               href="https://wa.me/?text=Halo%20GARAGE77%2C%20saya%20butuh%20bantuan%20mekanik."

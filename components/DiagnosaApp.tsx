@@ -245,26 +245,6 @@ function PaperclipIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function PinIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
-      />
-      <circle cx="12" cy="10" r="2.5" />
-    </svg>
-  );
-}
-
 // ──────────────────────────────────────────────────────────────────────────────
 // 1. Hero / breadcrumb
 // ──────────────────────────────────────────────────────────────────────────────
@@ -906,42 +886,6 @@ function HasilPlaceholder({ loading }: { loading: boolean }) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// 5. Banner bengkel rekanan
-// ──────────────────────────────────────────────────────────────────────────────
-function PartnerBanner() {
-  return (
-    <section className="bg-white">
-      <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-2 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-5 rounded-2xl border border-[#FDE4D2] bg-[#FFF7F0] p-6 sm:flex-row sm:items-center sm:justify-between lg:p-8">
-          <div className="flex items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF6B00] text-white">
-              <PinIcon className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-sm font-bold leading-snug text-[#1A1A1A] sm:text-base">
-                Mau servis bergaransi di Bengkel Rekanan GARAGE77?
-              </p>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#6B7280]">
-                Tunjukkan lembar diagnosa ini di kasir untuk klaim diskon jasa
-                servis 15%.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/tentang#bengkel-title"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#1A1A1A] px-5 text-sm font-semibold text-white transition-colors hover:bg-black sm:self-auto"
-          >
-            Lihat Lokasi Bengkel Terdekat
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
 // Main
 // ──────────────────────────────────────────────────────────────────────────────
 export function DiagnosaApp() {
@@ -1293,8 +1237,6 @@ export function DiagnosaApp() {
           )}
         </div>
       </section>
-
-      <PartnerBanner />
     </div>
   );
 }

@@ -33,10 +33,16 @@ export function HomeNav() {
       <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center gap-5 px-5 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="shrink-0 text-[22px] font-extrabold tracking-[-0.04em]"
+          className="flex shrink-0 items-center"
           aria-label="GARAGE77 Beranda"
         >
-          GARAGE<span className="text-[#FF6B00]">77</span>
+          <img
+            src="/logo-garage77-dark-v2.png"
+            alt="GARAGE77 AI AUTO CARE"
+            className="h-9 w-auto object-contain sm:h-10"
+            width={1356}
+            height={346}
+          />
         </Link>
 
         <nav
