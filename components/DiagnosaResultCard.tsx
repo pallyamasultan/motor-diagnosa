@@ -15,10 +15,15 @@ const formatIDR = (amount: number) =>
 const formatRange = (min: number | null, max: number | null): string => {
   if (min && max && min !== max) return `${formatIDR(min)} – ${formatIDR(max)}`;
   if (min || max) return formatIDR((min || max)!);
-  return "Belum tersedia";
+  return "Tidak ketemu";
 };
 
 type Part = ResultData["sparepart"][number];
+
+/** Field tambahan dari API modifikasi; opsional agar data lama tetap valid. */
+type ResultDataWithFollowUp = ResultData & {
+  pertanyaan_lanjutan?: string | null;
+};
 
 interface PartGroup {
   key: string;
@@ -201,6 +206,7 @@ export function DiagnosaResultCard({
   const sm = severityMeta[data.tingkat_keparahan];
   const kp = keputusanMeta[data.keputusan.label];
   const area = detectArea(data);
+  const followUp = (data as ResultDataWithFollowUp).pertanyaan_lanjutan;
 
   // Kelompokkan pilihan per komponen, lalu urutkan tiap pilihan dari termurah ke termahal.
   const partGroups = groupParts(data.sparepart);
@@ -475,7 +481,7 @@ export function DiagnosaResultCard({
                                     </p>
                                   ) : (
                                     <p className="text-xs italic text-[#9CA3AF]">
-                                      Belum tersedia
+                                      Tidak ketemu
                                     </p>
                                   )}
                                 </div>
@@ -538,12 +544,12 @@ export function DiagnosaResultCard({
                 Perkiraan Total Budget Servis + Part
               </p>
               <p className="mt-1 text-lg font-extrabold tracking-[-0.02em] text-[#FF6B00]">
-                {hasPrice ? formatRange(totalMin, totalMax) : "Belum tersedia"}
+                {hasPrice ? formatRange(totalMin, totalMax) : "Tidak ketemu"}
               </p>
               <p className="mt-0.5 text-[10px] text-[#6B7280]">
                 {hasPrice
                   ? "Pilihan termurah s.d. termahal per komponen."
-                  : "Harga belum ditemukan dari pencarian toko."}
+                  : "Harga tidak ketemu dari pencarian toko."}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-[11px] font-semibold text-[#0F766E]">
@@ -563,6 +569,21 @@ export function DiagnosaResultCard({
           <p className="mt-2 text-[10px] italic text-[#9CA3AF]">
             * Harga dapat berbeda tiap penjual, kota, dan bengkel.
           </p>
+
+          {followUp && (
+            <div className="mt-4 rounded-lg border border-[#FDE4D2] bg-[#FFF7F0] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FF6B00]">
+                Langkah berikutnya
+              </p>
+              <p className="mt-1 text-sm font-medium leading-relaxed text-[#1A1A1A]">
+                {followUp}
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B7280]">
+                Jawab di chat, misalnya: “Budget 500 ribu, urutkan dari
+                termurah.”
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

@@ -104,6 +104,8 @@ const hasilSchema = z.object({
       nama_jasa: z.string().nullable(),
     })
   ),
+  // Pertanyaan penutup: budget + preferensi urutan (termurah/termahal). Opsional untuk data lama.
+  pertanyaan_lanjutan: z.string().nullable().optional(),
   disclaimer: z.string(),
 });
 
@@ -323,11 +325,21 @@ ${clarificationNote}`;
     }
     const priceValue = (p: (typeof sparepartWithExtras)[number]) =>
       p.harga?.min ?? p.harga?.max ?? Number.POSITIVE_INFINITY;
+    // Urutan tampil: default termurah → termahal. Jika pengguna minta yang
+    // termahal dulu, balik urutannya tanpa mengubah data.
+    const wantsMostExpensiveFirst =
+      /\b(termahal|paling mahal|mahal ke murah|dari mahal|high to low)\b/i.test(
+        message
+      ) && !/\b(termurah|paling murah|murah ke mahal|dari murah|low to high)\b/i.test(message);
     const finalSpareparts: typeof sparepartWithExtras = [];
     groupOrder.forEach((key) => {
       const group = sparepartWithExtras
         .filter((p) => (p.komponen || p.nama).toLowerCase() === key)
-        .sort((a, b) => priceValue(a) - priceValue(b));
+        .sort((a, b) =>
+          wantsMostExpensiveFirst
+            ? priceValue(b) - priceValue(a)
+            : priceValue(a) - priceValue(b)
+        );
       finalSpareparts.push(...group);
     });
 
@@ -377,6 +389,7 @@ ${clarificationNote}`;
       langkah_diy: safeOutput.langkah_diy,
       wajib_ke_bengkel: safeOutput.wajib_ke_bengkel,
       sparepart: finalSpareparts,
+      pertanyaan_lanjutan: safeOutput.pertanyaan_lanjutan ?? null,
       disclaimer: safeOutput.disclaimer,
     });
   } catch (error) {
