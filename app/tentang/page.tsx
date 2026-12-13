@@ -21,7 +21,7 @@ const LANGKAH = [
     nomor: 2,
     judul: "Ceritakan Keluhannya",
     teks: "Pilih atau ketik gejala dengan bahasa sehari-hari. Mulai dari “gredeg saat tarikan awal”, “suara tik-tik di silinder”, sampai “mati mendadak sehabis menerjang genangan hujan”.",
-    chip: "Bisa upload rekaman audio/suara",
+    chip: "Tulis keluhan dengan bahasa sehari-hari",
     icon: "sound" as const,
     gelap: true,
   },

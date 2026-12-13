@@ -78,23 +78,6 @@ export function HomeNav() {
           >
             Mulai Diagnosa
           </Link>
-          <Link
-            href="/tentang"
-            aria-label="Profil"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF6B00] text-white transition-colors hover:bg-[#E85F00]"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              aria-hidden="true"
-              style={{ width: 18, height: 18 }}
-            >
-              <circle cx="12" cy="8" r="3.5" />
-              <path strokeLinecap="round" d="M5 20a7 7 0 0 1 14 0" />
-            </svg>
-          </Link>
 
           <div className="relative lg:hidden">
             <button

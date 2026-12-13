@@ -210,41 +210,6 @@ function DatabaseIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function MicIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      className={className}
-      aria-hidden="true"
-    >
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path strokeLinecap="round" d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-    </svg>
-  );
-}
-
-function PaperclipIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m20.5 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8"
-      />
-    </svg>
-  );
-}
-
 // ──────────────────────────────────────────────────────────────────────────────
 // 1. Hero / breadcrumb
 // ──────────────────────────────────────────────────────────────────────────────
@@ -761,25 +726,6 @@ function ChatPanel({
             <div className="mx-auto max-w-3xl">
               <div className="rounded-xl border border-[#E5E7EB] bg-white p-2 transition-colors focus-within:border-[#FF6B00]">
                 <div className="flex items-end gap-1.5">
-                  <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
-                    <button
-                      type="button"
-                      title="Fitur rekam suara segera hadir"
-                      aria-label="Rekam suara (segera hadir)"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#FF6B00]"
-                    >
-                      <MicIcon className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      title="Fitur lampiran segera hadir"
-                      aria-label="Lampirkan foto (segera hadir)"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#FF6B00]"
-                    >
-                      <PaperclipIcon className="h-4 w-4" />
-                    </button>
-                  </div>
-
                   <textarea
                     ref={textareaRef}
                     id="chat-input"
