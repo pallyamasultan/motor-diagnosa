@@ -354,15 +354,15 @@ export default async function MotorDetailPage({
               </div>
 
               <div className="mt-5 space-y-5">
-                {content.keluhanUmum.map((keluhan, index) => {
-                  const { judul, gejala } = pecahKeluhan(keluhan);
-                  const panduan = pilihPanduan(keluhan, model.type);
-                  const biaya = estimasiJasa(keluhan, model.type);
+                {content.keluhanUmum.map((item, index) => {
+                  const { judul, gejala } = item;
+                  const panduan = pilihPanduan(gejala, model.type);
+                  const biaya = estimasiJasa(gejala, model.type);
                   const kategori = panduan?.kategori ?? "Umum";
 
                   return (
                     <article
-                      key={keluhan}
+                      key={gejala}
                       className="overflow-hidden rounded-xl border border-[#E5E7EB] border-l-[3px] border-l-[#FF6B00] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
                     >
                       <div className="p-5 sm:p-6">
@@ -444,7 +444,7 @@ export default async function MotorDetailPage({
                           </p>
 
                           <Link
-                            href={`/diagnosa?motor=${encodeURIComponent(fullName)}&q=${encodeURIComponent(keluhan)}`}
+                            href={`/diagnosa?motor=${encodeURIComponent(fullName)}&q=${encodeURIComponent(gejala)}`}
                             className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#FF6B00] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E85F00]"
                           >
                             Diagnosa masalah ini
@@ -574,7 +574,7 @@ export default async function MotorDetailPage({
                   href="/diagnosa"
                   className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-xs font-semibold text-[#1A1A1A] transition-colors hover:border-[#FF6B00] hover:text-[#FF6B00]"
                 >
-                  Tanya Mekanik GARAGE77
+                  Diagnosa Motor Saya
                 </Link>
               </div>
             </aside>

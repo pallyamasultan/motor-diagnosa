@@ -145,10 +145,10 @@ export default function BiayaPage() {
                     <td className="whitespace-nowrap px-5 py-4 text-right">
                       <Link
                         href="/diagnosa"
-                        aria-label={`Cek harga part ${baris.sparepart}`}
+                        aria-label={`Diagnosa & cek harga part ${baris.sparepart}`}
                         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#FF6B00] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#E85F00]"
                       >
-                        Cek Harga Part
+                        Diagnosa &amp; Cek Harga
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </td>

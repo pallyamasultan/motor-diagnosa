@@ -94,7 +94,7 @@ export function PopularModels() {
               aria-label={`Lihat masalah umum ${brand.name} ${model.name}`}
               className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#FF6B00] hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
             >
-              <div className="relative">
+              <div>
                 <div className="[&>div]:rounded-none [&>div]:border-0 [&>div]:bg-[#F3F4F6]">
                   <MotorImage
                     brand={brand}
@@ -103,7 +103,7 @@ export function PopularModels() {
                     className="bg-[#F3F4F6]"
                   />
                 </div>
-                <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] shadow-sm backdrop-blur">
+                <span className="mt-2 inline-flex items-center rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] shadow-sm">
                   {brand.name}
                   <span className="mx-1 text-[#FF6B00]">•</span>
                   {model.type}

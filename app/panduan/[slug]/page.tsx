@@ -123,7 +123,7 @@ export default async function PanduanDetailPage({
             href="/diagnosa"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00]"
           >
-            Tanya Kondisi Motormu
+            Diagnosa Motor Saya
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

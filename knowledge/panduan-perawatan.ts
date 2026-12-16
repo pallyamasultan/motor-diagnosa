@@ -24,8 +24,8 @@ export const PANDUAN_PERAWATAN: PanduanPerawatan[] = [
       "Oli mesin melumasi bagian bergerak dan membantu menjaga suhu mesin. Ganti oli secara berkala agar mesin tidak cepat aus. Jangan tunggu sampai oli terlihat hitam pekat atau mesin terdengar kasar.",
     poin: [
       "Motor matic: interval ganti oli mesin tercatat 2.000–2.500 km.",
-      "Motor bebek dan classic: interval 2.000–3.000 km.",
-      "Motor sport: interval 2.500 km.",
+      "Motor bebek dan classic: interval 2.000–2.500 km.",
+      "Motor sport: interval 2.000–2.500 km.",
       "Selalu cek level oli dengan motor berdiri tegak dan mesin dalam kondisi sesuai buku manual.",
       "Gunakan oli dengan spesifikasi yang dianjurkan pabrikan, bukan sekadar yang paling murah.",
     ],

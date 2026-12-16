@@ -265,7 +265,7 @@ export default function ModifikasiPage() {
 
                 <Link
                   href={`/diagnosa?q=${encodeURIComponent(tanya)}`}
-                  className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00]"
+                  className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00]"
                 >
                   Tanya Modifikasi Ini
                   <ArrowRight className="h-4 w-4" />
@@ -303,3 +303,4 @@ export default function ModifikasiPage() {
     </HomePageShell>
   );
 }
+

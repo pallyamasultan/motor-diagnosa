@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MotorImage } from "@/components/MotorImage";
-import { getModelContent } from "@/knowledge/model-content";
+import { getKeluhanUmum } from "@/knowledge/model-content";
 import { MOTOR_DATA, type BrandId, type MotorType } from "@/knowledge/motor-data";
 
 type BrandFilter = BrandId | "semua";
@@ -276,7 +276,6 @@ export function MotorCatalog() {
         {totalHasil > 0 && (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {tampil.map(({ brand, model }) => {
-              const content = getModelContent(model);
               return (
                 <Link
                   key={`${brand.id}-${model.id}`}
@@ -284,7 +283,7 @@ export function MotorCatalog() {
                   aria-label={`Lihat masalah umum ${brand.name} ${model.name}`}
                   className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#FF6B00] hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
                 >
-                  <div className="relative">
+                  <div>
                     <div className="[&>div]:rounded-none [&>div]:border-0 [&>div]:bg-[#F3F4F6]">
                       <MotorImage
                         brand={brand}
@@ -293,13 +292,13 @@ export function MotorCatalog() {
                         className="bg-[#F3F4F6]"
                       />
                     </div>
-                    <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] shadow-sm backdrop-blur">
+                    <span className="mt-2 inline-flex items-center rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] shadow-sm">
                       {brand.name}
                       <span className="mx-1 text-[#FF6B00]">•</span>
                       {model.type}
                     </span>
                     <span
-                      className="absolute right-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#6B7280] shadow-sm backdrop-blur"
+                      className="mt-2 inline-flex items-center rounded-md bg-white px-2.5 py-1 text-[11px] font-medium text-[#6B7280] shadow-sm"
                       title="Tahun produksi"
                     >
                       {model.tahun}
@@ -316,7 +315,7 @@ export function MotorCatalog() {
                         KELUHAN UMUM:
                       </p>
                       <p className="mt-1 text-[13px] leading-snug text-[#1E3A8A]">
-                        {content.keluhanUmum[0]}
+                        {getKeluhanUmum(model)}
                       </p>
                     </div>
 
