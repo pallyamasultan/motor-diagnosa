@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
@@ -72,6 +73,7 @@ export function HomeNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5">
+          <ThemeToggle withLabel />
           <Link
             href="/diagnosa"
             className="hidden h-10 items-center justify-center rounded-lg bg-[#FF6B00] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#E85F00] sm:inline-flex"

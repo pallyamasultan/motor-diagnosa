@@ -31,7 +31,10 @@ const themeScript = `
       return;
     }
     var saved = localStorage.getItem("g77-theme");
-    var theme = saved === "light" || saved === "dark" ? saved : "dark";
+    // Default: ikuti prefers-color-scheme sistem (HP/laptop)
+    var theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
     document.documentElement.dataset.theme = theme;
   } catch (e) {
     document.documentElement.dataset.theme = "dark";
@@ -45,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" data-theme="dark" suppressHydrationWarning>
+    <html lang="id" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
